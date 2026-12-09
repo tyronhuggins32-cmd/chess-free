@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#071611">
-<title>Chess Free — The Forgotten Grove</title>
+<title>Chess Free — Choose Your King</title>
 <style>
 :root{color-scheme:dark;--gold:#d8c17a;--green:#b8d98b;--ink:#071611}
 *{box-sizing:border-box}
@@ -59,16 +59,66 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
 @media(max-width:700px){.backdrop{background-position:46% center}.veil{background:linear-gradient(90deg,rgba(2,10,7,.15),rgba(2,10,7,.3) 30%,rgba(2,10,7,.76))}.menu{right:50%;top:54%;transform:translate(50%,-35%);width:min(78vw,330px)}.brand{top:26px}.corner{bottom:19px;font-size:8px}.menu-button{height:61px}.heading{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
+<style>
+/* Character selection layer */
+#character-screen{position:fixed;inset:0;z-index:8;display:none;overflow:auto;background:linear-gradient(180deg,rgba(3,14,10,.3),rgba(3,12,9,.76)),url("assets/forest-shrine.jpg") center/cover}
+#character-screen.active{display:block;animation:screenReveal .6s ease both}
+@keyframes screenReveal{from{opacity:0;transform:scale(1.018)}to{opacity:1;transform:scale(1)}}
+#character-screen:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 45%,rgba(25,55,35,.12),rgba(0,0,0,.52) 75%)}
+.select-shell{position:relative;z-index:1;width:min(1240px,94vw);min-height:100%;margin:auto;padding:clamp(22px,4vh,46px) 0 28px;display:flex;flex-direction:column}
+.select-top{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.back-btn,.small-action{font:11px Georgia,serif;letter-spacing:.19em;text-transform:uppercase;color:#e9e5c7;background:rgba(8,25,17,.72);border:1px solid rgba(216,193,122,.55);padding:12px 17px;cursor:pointer}
+.back-btn:hover,.small-action:hover{background:rgba(42,72,42,.9);border-color:#f2dc9b}
+.step-label{color:#c8d4b2;font-size:10px;letter-spacing:.3em;text-transform:uppercase;text-align:right}
+.select-heading{text-align:center;margin:clamp(22px,4vh,42px) 0 22px}
+.select-heading .kicker{margin-bottom:12px}
+.select-heading h1{margin:0;color:#f0e9c9;font-size:clamp(31px,4.5vw,56px);font-weight:400;letter-spacing:.13em;text-transform:uppercase;text-shadow:0 4px 24px #000}
+.select-heading p{margin:12px 0 0;color:rgba(225,229,201,.72);font-size:13px;letter-spacing:.08em}
+.king-layout{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(275px,.78fr);gap:clamp(15px,2.5vw,30px);align-items:stretch;flex:1}
+.king-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:center}
+.king-card{--accent:#c7b477;position:relative;min-height:clamp(190px,27vh,260px);border:1px solid rgba(205,198,153,.32);background:linear-gradient(145deg,rgba(17,43,29,.9),rgba(4,17,12,.92));color:#eee9ce;text-align:left;padding:18px 18px 16px;cursor:pointer;overflow:hidden;transition:transform .22s,border-color .22s,background .22s;box-shadow:0 12px 35px #0004}
+.king-card:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 83% 12%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 57%);opacity:.75;pointer-events:none}
+.king-card:after{content:"";position:absolute;inset:6px;border:1px solid rgba(231,218,166,.12);pointer-events:none}
+.king-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.king-card.selected{border:2px solid var(--accent);background:linear-gradient(145deg,rgba(38,66,42,.96),rgba(6,22,15,.96));box-shadow:0 0 0 2px rgba(218,193,122,.14),0 12px 42px #0008,inset 0 0 35px color-mix(in srgb,var(--accent) 12%,transparent)}
+.king-card .card-top{position:relative;display:flex;align-items:center;justify-content:space-between;z-index:1}
+.king-emblem{font-size:clamp(34px,4.5vw,54px);line-height:1;color:var(--accent);filter:drop-shadow(0 4px 12px color-mix(in srgb,var(--accent) 45%,transparent))}
+.king-type{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(231,228,199,.62)}
+.king-name{position:relative;z-index:1;font-size:clamp(19px,2vw,26px);font-weight:400;letter-spacing:.1em;text-transform:uppercase;margin:15px 0 6px}
+.king-title{position:relative;z-index:1;color:var(--accent);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+.king-blurb{position:relative;z-index:1;color:rgba(224,229,205,.73);font-size:12px;line-height:1.45;margin:12px 0}
+.card-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(225,219,176,.16);padding-top:11px;margin-top:auto;color:#d8d9bd;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+.select-mark{width:17px;height:17px;border:1px solid rgba(230,221,177,.48);border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.king-card.selected .select-mark{background:var(--accent);color:#142014;border-color:var(--accent)}
+.king-details{position:relative;display:flex;flex-direction:column;min-height:100%;padding:clamp(21px,3vw,32px);border:1px solid rgba(216,193,122,.52);background:linear-gradient(160deg,rgba(13,34,24,.95),rgba(4,15,11,.96));box-shadow:0 18px 50px #0007}
+.king-details:before{content:"";position:absolute;inset:7px;border:1px solid rgba(216,193,122,.13);pointer-events:none}
+.detail-overline{position:relative;color:#d6c582;text-transform:uppercase;font-size:9px;letter-spacing:.26em}
+.detail-emblem{position:relative;text-align:center;font-size:clamp(64px,8vw,100px);line-height:1.15;margin:9px 0;color:var(--detail-accent,#c7b477);filter:drop-shadow(0 8px 20px color-mix(in srgb,var(--detail-accent,#c7b477) 42%,transparent))}
+.detail-name{position:relative;text-align:center;color:#f0e9c9;font-size:clamp(23px,2.8vw,34px);font-weight:400;letter-spacing:.1em;text-transform:uppercase;margin:0}
+.detail-subtitle{position:relative;text-align:center;color:var(--detail-accent,#c7b477);font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin:9px 0 20px}
+.detail-description{position:relative;color:rgba(231,232,207,.78);font-size:12px;line-height:1.65;text-align:center;min-height:52px;margin:0 0 17px}
+.specialty-label{position:relative;color:rgba(224,224,194,.55);font-size:9px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:9px}
+.trait-list{position:relative;display:grid;gap:9px;margin-bottom:18px}
+.trait{display:grid;grid-template-columns:25px 1fr;gap:9px;align-items:start;color:#e5e4c9;font-size:11px;line-height:1.45}
+.trait b{font-weight:400;color:var(--detail-accent,#c7b477)}
+.ability-box{position:relative;border-top:1px solid rgba(218,199,142,.27);border-bottom:1px solid rgba(218,199,142,.27);padding:14px 0;margin-bottom:18px}
+.ability-name{color:var(--detail-accent,#c7b477);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:7px}
+.ability-copy{color:rgba(230,231,205,.74);font-size:11px;line-height:1.55}
+.continue-btn{position:relative;margin-top:auto;width:100%;min-height:53px;border:1px solid var(--detail-accent,#c7b477);background:linear-gradient(100deg,rgba(48,72,40,.96),rgba(23,48,30,.96));color:#f3edcf;font:12px Georgia,serif;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.continue-btn:hover{filter:brightness(1.25);box-shadow:0 0 25px color-mix(in srgb,var(--detail-accent,#c7b477) 25%,transparent)}
+.continue-btn:disabled{opacity:.45;cursor:not-allowed}
+.selection-note{text-align:center;color:rgba(222,226,198,.48);font-size:9px;letter-spacing:.13em;text-transform:uppercase;margin-top:12px}
+@media(max-width:760px){#character-screen{overflow:auto}.select-shell{width:min(94vw,560px);padding-top:18px}.select-heading{margin:22px 0 16px}.king-layout{grid-template-columns:1fr;gap:13px}.king-grid{gap:9px}.king-card{min-height:174px;padding:13px}.king-details{min-height:440px}.detail-emblem{font-size:62px;margin:4px 0}.king-blurb{font-size:11px}.step-label{font-size:8px}.king-type{font-size:8px}}
+@media(max-width:390px){.king-grid{grid-template-columns:1fr}.king-card{min-height:145px}.king-card .king-name{margin-top:9px}.king-details{min-height:420px}}
+</style>
 </head>
 <body>
-<main class="scene" aria-label="Chess Free main menu">
+<main class="scene" id="home-screen" aria-label="Chess Free main menu">
   <div class="backdrop" aria-hidden="true"></div><div class="canopy" aria-hidden="true"></div><div class="light-rays" aria-hidden="true"></div><div class="fog" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
   <div class="particles" id="particles" aria-hidden="true"></div>
   <div class="brand">A quiet kingdom awaits</div>
   <section class="menu" aria-label="Main menu">
-    <p class="kicker">The forest remembers</p>
-    <h1 class="heading">Chess Free</h1>
-    <div class="rule"></div>
+    <p class="kicker">The forest remembers</p><h1 class="heading">Chess Free</h1><div class="rule"></div>
     <button class="menu-button" id="start"><span class="glyph">✦</span>Start</button>
     <button class="menu-button" id="settings"><span class="glyph">⚙</span>Settings</button>
     <p class="subline">A new game begins beyond the trees</p>
@@ -76,6 +126,36 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   <div class="corner">✧ &nbsp; The Forgotten Grove &nbsp; ✧</div>
   <button class="sound" id="sound" aria-pressed="false">SOUND: OFF</button>
 </main>
+
+<section id="character-screen" aria-label="Select your king">
+  <div class="select-shell">
+    <header class="select-top">
+      <button class="back-btn" id="back-home">← &nbsp; Main Menu</button>
+      <div class="step-label">THE FORGOTTEN GROVE &nbsp; / &nbsp; 01 — CHOOSE YOUR KING</div>
+    </header>
+    <div class="select-heading">
+      <p class="kicker">Every kingdom has a ruler</p>
+      <h1>Choose Your King</h1>
+      <p>Your king shapes your strategy. Choose the power that leads your kingdom.</p>
+    </div>
+    <div class="king-layout">
+      <div class="king-grid" id="king-grid" aria-label="Available kings"></div>
+      <aside class="king-details" id="king-details" aria-live="polite">
+        <div class="detail-overline">Your chosen ruler</div>
+        <div class="detail-emblem" id="detail-emblem">♔</div>
+        <h2 class="detail-name" id="detail-name">Crown King</h2>
+        <div class="detail-subtitle" id="detail-subtitle">The balanced sovereign</div>
+        <p class="detail-description" id="detail-description"></p>
+        <div class="specialty-label">Kingdom specialties</div>
+        <div class="trait-list" id="trait-list"></div>
+        <div class="ability-box"><div class="ability-name" id="ability-name"></div><div class="ability-copy" id="ability-copy"></div></div>
+        <button class="continue-btn" id="continue-game">Confirm King &amp; Continue</button>
+        <div class="selection-note">You can change your ruler before the match begins</div>
+      </aside>
+    </div>
+  </div>
+</section>
+
 <div class="dialog-backdrop" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
   <section class="dialog"><h2 id="dialog-title">Settings</h2><div id="dialog-content"></div><div class="dialog-actions"><button id="close-dialog">Return</button></div></section>
 </div>
@@ -83,37 +163,53 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
 (() => {
   const layer=document.getElementById('particles');
   let seed=7; const random=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
-  for(let i=0;i<34;i++){
-    const p=document.createElement('i');p.className='particle';
-    p.style.left=(random()*100)+'%';p.style.top=(35+random()*65)+'%';
-    p.style.setProperty('--duration',(8+random()*13)+'s');
-    p.style.setProperty('--delay',(-random()*18)+'s');
-    p.style.setProperty('--drift',(-35+random()*70)+'px');layer.appendChild(p);
+  for(let i=0;i<34;i++){const p=document.createElement('i');p.className='particle';p.style.left=(random()*100)+'%';p.style.top=(35+random()*65)+'%';p.style.setProperty('--duration',(8+random()*13)+'s');p.style.setProperty('--delay',(-random()*18)+'s');p.style.setProperty('--drift',(-35+random()*70)+'px');layer.appendChild(p)}
+  for(let i=0;i<13;i++){const l=document.createElement('i');l.className='leaf';l.style.left=(random()*100)+'%';l.style.setProperty('--duration',(9+random()*12)+'s');l.style.setProperty('--delay',(-random()*20)+'s');l.style.setProperty('--drift',(-100+random()*200)+'px');layer.appendChild(l)}
+  const kings=[
+    {id:'crown',name:'Crown King',title:'The Balanced Sovereign',emblem:'♔',accent:'#d8c17a',type:'All-round ruler',blurb:'A steady ruler with no weakness. Built for players who adapt to every position.',description:'The Crown King commands a disciplined army and rewards smart, flexible decisions. A reliable choice for learning the battlefield and mastering every phase.',specialties:[['♙','Balanced command','No major weakness across attack, defense, or control.'],['♜','Royal guard','Nearby allied pieces gain a small defensive edge.'],['✦','Adaptable tactics','Designed to respond to changing board positions.']],ability:'Royal Decree',abilityCopy:'Once per match, strengthen one friendly piece for a short time, increasing its resistance to the next capture attempt.'},
+    {id:'iron',name:'Iron King',title:'The Unbroken Fortress',emblem:'♖',accent:'#a9c2c5',type:'Defensive specialist',blurb:'Build an iron wall, protect your pieces, and make every advance costly.',description:'The Iron King turns the board into a fortress. Patient players can protect key pieces, hold territory, and punish enemies who overextend.',specialties:[['▣','Fortress defense','Excels at protecting valuable pieces and holding lanes.'],['⛨','Shield formation','Adjacent allies are harder to dislodge.'],['♜','Territory control','Strong at maintaining a defensive position.']],ability:'Citadel Guard',abilityCopy:'Once per match, create a protective guard around a chosen friendly piece, blocking the next successful capture against it.'},
+    {id:'shadow',name:'Shadow King',title:'The Veil Tactician',emblem:'♛',accent:'#b9a0dc',type:'Tactical specialist',blurb:'Deception, clever traps, and unexpected movement define this ruler.',description:'The Shadow King thrives on reading opponents. Use feints and tactical pressure to create openings, redirect attention, and set up decisive moves.',specialties:[['◈','Tactical tricks','Excels at traps, feints, and forcing awkward replies.'],['☾','Veiled movement','Special focus on surprise and repositioning.'],['♞','Calculated strikes','Rewards careful planning over raw power.']],ability:'Veil Step',abilityCopy:'Once per match, reposition one eligible friendly piece to a nearby open square, following the match rules and without capturing.'},
+    {id:'storm',name:'Storm King',title:'The Thunder Conqueror',emblem:'♚',accent:'#86c5ad',type:'Aggressive specialist',blurb:'Take initiative, pressure the enemy, and turn openings into attacks.',description:'The Storm King is made for relentless players. Push forward, create threats, and keep your opponent reacting. Powerful pressure comes with a greater need to protect your own pieces.',specialties:[['⚡','Aggressive pressure','Strong at creating threats and seizing initiative.'],['➶','Rapid assault','Special focus on coordinated attacks.'],['♞','High-risk offense','Rewards bold play while leaving less room for mistakes.']],ability:'Thunder Surge',abilityCopy:'Once per match, empower one friendly attacking piece for its next legal move, giving it a temporary offensive bonus.'}
+  ];
+  const grid=document.getElementById('king-grid');let selected='crown';
+  function selectKing(id){
+    const k=kings.find(x=>x.id===id);if(!k)return;selected=id;
+    document.querySelectorAll('.king-card').forEach(card=>{const active=card.dataset.id===id;card.classList.toggle('selected',active);card.setAttribute('aria-pressed',String(active))});
+    const panel=document.getElementById('king-details');panel.style.setProperty('--detail-accent',k.accent);
+    document.getElementById('detail-emblem').textContent=k.emblem;document.getElementById('detail-name').textContent=k.name;
+    document.getElementById('detail-subtitle').textContent=k.title;document.getElementById('detail-description').textContent=k.description;
+    document.getElementById('ability-name').textContent='✧ '+k.ability;document.getElementById('ability-copy').textContent=k.abilityCopy;
+    const traits=document.getElementById('trait-list');traits.replaceChildren();
+    k.specialties.forEach(([symbol,name,copy])=>{const item=document.createElement('div');item.className='trait';const icon=document.createElement('b');icon.textContent=symbol;const text=document.createElement('span');text.textContent=name+' — '+copy;item.append(icon,text);traits.appendChild(item)});
   }
-  for(let i=0;i<13;i++){
-    const l=document.createElement('i');l.className='leaf';
-    l.style.left=(random()*100)+'%';l.style.setProperty('--duration',(9+random()*12)+'s');
-    l.style.setProperty('--delay',(-random()*20)+'s');l.style.setProperty('--drift',(-100+random()*200)+'px');layer.appendChild(l);
-  }
+  kings.forEach(k=>{
+    const card=document.createElement('button');card.type='button';card.className='king-card';card.dataset.id=k.id;card.style.setProperty('--accent',k.accent);
+    const top=document.createElement('div');top.className='card-top';const emblem=document.createElement('span');emblem.className='king-emblem';emblem.textContent=k.emblem;const type=document.createElement('span');type.className='king-type';type.textContent=k.type;top.append(emblem,type);
+    const name=document.createElement('h2');name.className='king-name';name.textContent=k.name;const title=document.createElement('div');title.className='king-title';title.textContent=k.title;
+    const blurb=document.createElement('p');blurb.className='king-blurb';blurb.textContent=k.blurb;const bottom=document.createElement('div');bottom.className='card-bottom';bottom.append(document.createTextNode('View abilities'));const mark=document.createElement('span');mark.className='select-mark';mark.textContent='✓';bottom.append(mark);
+    card.append(top,name,title,blurb,bottom);card.addEventListener('click',()=>selectKing(k.id));grid.appendChild(card);
+  });
+  selectKing(selected);
+  const home=document.getElementById('home-screen'),screen=document.getElementById('character-screen');
+  document.getElementById('start').addEventListener('click',()=>{home.style.display='none';screen.classList.add('active');selectKing(selected)});
+  document.getElementById('back-home').addEventListener('click',()=>{screen.classList.remove('active');home.style.display='block'});
+  document.getElementById('continue-game').addEventListener('click',()=>{
+    const k=kings.find(x=>x.id===selected);
+    try{sessionStorage.setItem('chessFreeSelectedKing',JSON.stringify({id:k.id,name:k.name,ability:k.ability}))}catch(e){}
+    const event=new CustomEvent('chessfree:kingselected',{detail:{...k}});window.dispatchEvent(event);
+    const dialog=document.getElementById('dialog');document.getElementById('dialog-title').textContent=k.name+' Selected';
+    const content=document.getElementById('dialog-content');content.replaceChildren();
+    const p=document.createElement('p');p.textContent=k.name+' is now your ruler. Your king and '+k.ability+' have been saved for the next game setup.';content.appendChild(p);
+    const note=document.createElement('p');note.textContent='The next step can connect this selection to the chess match setup.';content.appendChild(note);
+    dialog.classList.add('open');
+  });
   const dialog=document.getElementById('dialog'),title=document.getElementById('dialog-title'),content=document.getElementById('dialog-content');
-  function show(name){
-    title.textContent=name;
-    content.innerHTML=name==='Settings'
-      ? '<p>Settings will live here as the game systems are added.</p><p>Visual atmosphere: forest wind, drifting leaves, glowing spores and moving light rays.</p>'
-      : '<p>The starting screen is ready. Connect this button to your chess mode or game setup when that flow is implemented.</p>';
-    dialog.classList.add('open');document.getElementById('close-dialog').focus();
-  }
-  document.getElementById('start').addEventListener('click',()=>show('Start'));
+  function show(name){title.textContent=name;content.replaceChildren();const p=document.createElement('p');p.textContent=name==='Settings'?'Settings will live here as the game systems are added. Visual atmosphere: forest wind, drifting leaves, glowing spores and moving light rays.':'Choose one of the four kings to lead your kingdom.';content.appendChild(p);dialog.classList.add('open');document.getElementById('close-dialog').focus()}
   document.getElementById('settings').addEventListener('click',()=>show('Settings'));
   document.getElementById('close-dialog').addEventListener('click',()=>dialog.classList.remove('open'));
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.classList.remove('open')});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')dialog.classList.remove('open')});
-  document.getElementById('sound').addEventListener('click',e=>{
-    const on=e.currentTarget.getAttribute('aria-pressed')!=='true';
-    e.currentTarget.setAttribute('aria-pressed',String(on));
-    e.currentTarget.textContent='SOUND: '+(on?'ON':'OFF');
-  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){dialog.classList.remove('open')}});
+  document.getElementById('sound').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent='SOUND: '+(on?'ON':'OFF')});
 })();
 </script>
-</body>
-</html>
+</body></html>

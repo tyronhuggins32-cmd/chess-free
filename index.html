@@ -143,6 +143,40 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
 @media(max-width:380px){.piece-ability-grid{grid-template-columns:1fr}.piece-ability{min-height:unset}}
 
 </style>
+<style>
+/* Live chess match */
+#match-screen{position:fixed;inset:0;z-index:11;display:none;overflow:auto;background:radial-gradient(ellipse at 50% 12%,rgba(42,70,48,.42),rgba(3,13,9,.98) 72%);color:#eee9ce}
+#match-screen.active{display:block;animation:screenReveal .45s ease both}
+.match-shell{width:min(1040px,96vw);min-height:100%;margin:auto;padding:18px 0 28px;display:flex;flex-direction:column;align-items:center}
+.match-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.match-brand{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--match-accent,#d8c17a)}
+.match-status{font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-align:center;color:#e8e5c9;min-height:22px}
+.match-board-wrap{width:min( min(76vh,90vw),720px);max-width:100%;padding:8px;border:1px solid color-mix(in srgb,var(--match-accent,#d8c17a) 75%,transparent);background:linear-gradient(145deg,#1a3022,#08140e);box-shadow:0 18px 55px #0009,0 0 35px color-mix(in srgb,var(--match-accent,#d8c17a) 15%,transparent)}
+#match-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1}
+.match-square{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-width:0;border:0;padding:0;cursor:pointer;font-family:"Segoe UI Symbol","DejaVu Sans",serif}
+.match-square.light{background:#d7c8a4}.match-square.dark{background:#657b62}
+.match-square:focus-visible{outline:3px solid #fff;outline-offset:-4px;z-index:2}
+.match-square.selected{box-shadow:inset 0 0 0 4px var(--match-accent,#d8c17a);background-image:radial-gradient(circle,color-mix(in srgb,var(--match-accent,#d8c17a) 55%,transparent),transparent 72%)}
+.match-square.target:after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:#183e27aa;border:2px solid #d7efb5}
+.match-square.capture-target:after{content:"";position:absolute;inset:5%;border:4px solid #f4c36d;border-radius:50%;box-shadow:inset 0 0 15px #f4c36d88}
+.match-piece{position:relative;z-index:1;font-size:clamp(24px,6.2vw,62px);line-height:1;user-select:none;filter:drop-shadow(0 3px 2px #0007);transition:transform .18s,filter .18s}
+.match-piece.white{color:#fff9e9;-webkit-text-stroke:1px #354033}.match-piece.black{color:#202820;-webkit-text-stroke:1px #eee5ca}
+.match-piece.king-piece{filter:drop-shadow(0 0 7px var(--match-accent,#d8c17a)) drop-shadow(0 3px 2px #0008)}
+.match-square.just-moved{animation:squarePulse .65s ease}
+@keyframes squarePulse{0%{box-shadow:inset 0 0 0 0 var(--match-accent)}45%{box-shadow:inset 0 0 0 7px var(--match-accent);filter:brightness(1.2)}100%{box-shadow:inset 0 0 0 0 transparent}}
+.match-square.capture-flash{animation:captureFlash .7s ease}
+@keyframes captureFlash{0%{box-shadow:inset 0 0 0 0 #ffd27a}35%{box-shadow:inset 0 0 0 8px #ffd27a;filter:brightness(1.55)}100%{box-shadow:inset 0 0 0 0 transparent}}
+.match-piece.enter-piece{animation:pieceDrop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pieceDrop{0%{transform:translateY(-18px) scale(.55);opacity:.2}70%{transform:translateY(2px) scale(1.12)}100%{transform:translateY(0) scale(1);opacity:1}}
+.match-meta{width:min(720px,100%);display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;color:#cbd2b7;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.match-legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;color:#bfc8ae;font-size:10px}
+.match-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+.match-actions button{min-height:43px;padding:0 18px;border:1px solid color-mix(in srgb,var(--match-accent,#d8c17a) 70%,transparent);background:#142b1d;color:#f0e9c9;font:11px Georgia,serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.match-actions button:hover{filter:brightness(1.3)}
+.match-capture-fx{position:fixed;pointer-events:none;z-index:20;font-size:26px;color:#ffe3a0;text-shadow:0 0 18px #ffb84d;animation:captureBurst .75s ease-out forwards}
+@keyframes captureBurst{0%{transform:scale(.3) rotate(-20deg);opacity:0}35%{transform:scale(1.35) rotate(12deg);opacity:1}100%{transform:scale(1.8) translateY(-35px);opacity:0}}
+@media(max-width:560px){.match-shell{padding-top:12px}.match-board-wrap{width:96vw;padding:4px}.match-meta{font-size:8px}.match-piece{font-size:clamp(23px,9vw,43px)}.match-top .back-btn{padding:9px 10px;font-size:9px}}
+</style>
 </head>
 <body>
 <main class="scene" id="home-screen" aria-label="Chess Free main menu">
@@ -200,6 +234,18 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
     <div class="ability-actions"><button class="secondary" id="ability-back">Choose another king</button><button id="ability-confirm">Confirm kingdom</button></div>
     <p class="ability-footnote">Kingdom powers are tactical bonuses — not replacements for chess strategy.</p>
   </div>
+</section>
+
+
+<section id="match-screen" aria-label="Chess match">
+ <div class="match-shell">
+  <div class="match-top"><button class="back-btn" id="match-menu">← Kingdom</button><div class="match-brand" id="match-kingdom-name">KINGDOM MATCH</div><div class="match-brand">CHESS FREE</div></div>
+  <div class="match-status" id="match-status" aria-live="polite">White to move</div>
+  <div class="match-board-wrap"><div id="match-board" role="grid" aria-label="Chess board"></div></div>
+  <div class="match-meta"><span id="match-player-label">YOUR KINGDOM · WHITE</span><span id="match-turn-label">TURN 1</span><span>OPPONENT · BLACK</span></div>
+  <div class="match-legend"><span>● Select a piece</span><span>● Choose a highlighted square</span><span>✦ Captures trigger impact effects</span></div>
+  <div class="match-actions"><button id="match-restart">Restart match</button><button id="match-change-king">Change kingdom</button></div>
+ </div>
 </section>
 
 <div class="dialog-backdrop" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
@@ -308,16 +354,109 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   document.getElementById('continue-game').addEventListener('click',openAbilities);
   document.getElementById('back-kings').addEventListener('click',()=>{abilityScreen.classList.remove('active');screen.classList.add('active')});
   document.getElementById('ability-back').addEventListener('click',()=>{abilityScreen.classList.remove('active');screen.classList.add('active')});
-  document.getElementById('ability-confirm').addEventListener('click',()=>{
-    if(!activeKing)return;
-    const data=kingdomData[activeKing.id]||kingdomData.crown;
-    const detail={...activeKing,kingdom:data};
+  const matchScreen=document.getElementById('match-screen'),matchBoard=document.getElementById('match-board');
+  const glyphs={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+  const initialBoard=()=>[
+    ['r','n','b','q','k','b','n','r'],Array(8).fill('p'),...Array.from({length:4},()=>Array(8).fill('')),Array(8).fill('P'),['R','N','B','Q','K','B','N','R']
+  ];
+  let board=initialBoard(),turn='w',chosen=null,available=[],moveCount=1,lastMove=null,matchOver=false;
+  const colorOf=p=>!p?'':p===p.toUpperCase()?'w':'b';
+  const inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+  const copyBoard=b=>b.map(row=>row.slice());
+  function findKing(b,color){const k=color==='w'?'K':'k';for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]===k)return [r,c];return null}
+  function isAttacked(b,r,c,by){
+    const pawn=by==='w'?'P':'p',dir=by==='w'?-1:1;
+    for(const dc of [-1,1])if(inside(r-dir,c+dc)&&b[r-dir][c+dc]===pawn)return true;
+    const knight=by==='w'?'N':'n';
+    for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])if(inside(r+dr,c+dc)&&b[r+dr][c+dc]===knight)return true;
+    for(const [dr,dc,pieces] of [[-1,0,['R','Q']],[1,0,['R','Q']],[0,-1,['R','Q']],[0,1,['R','Q']],[-1,-1,['B','Q']],[1,1,['B','Q']],[-1,1,['B','Q']],[1,-1,['B','Q']]]){
+      let rr=r+dr,cc=c+dc;while(inside(rr,cc)){const p=b[rr][cc];if(p){if(colorOf(p)===by&&(pieces.includes(p.toUpperCase())||p.toUpperCase()==='K'&&Math.abs(rr-r)<=1))return true;break}rr+=dr;cc+=dc}
+    }
+    return false;
+  }
+  function inCheck(b,color){const k=findKing(b,color);return !k||isAttacked(b,k[0],k[1],color==='w'?'b':'w')}
+  function pseudoMoves(b,r,c,rights){
+    const p=b[r][c],color=colorOf(p),type=p.toUpperCase(),out=[];
+    const add=(rr,cc)=>{if(inside(rr,cc)&&colorOf(b[rr][cc])!==color&&b[rr][cc]?.toUpperCase()!=='K')out.push([rr,cc])};
+    if(type==='P'){
+      const d=color==='w'?-1:1,start=color==='w'?6:1;
+      if(inside(r+d,c)&&!b[r+d][c]){add(r+d,c);if(r===start&&!b[r+2*d][c])add(r+2*d,c)}
+      for(const dc of [-1,1])if(inside(r+d,c+dc)&&colorOf(b[r+d][c+dc])=== (color==='w'?'b':'w'))add(r+d,c+dc);
+    }else if(type==='N'){for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])add(r+dr,c+dc)}
+    else{
+      const dirs=type==='B'?[[-1,-1],[-1,1],[1,-1],[1,1]]:type==='R'?[[-1,0],[1,0],[0,-1],[0,1]]:type==='Q'?[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+      for(const [dr,dc] of dirs){let rr=r+dr,cc=c+dc;while(inside(rr,cc)){if(colorOf(b[rr][cc])===color)break;if(b[rr][cc]?.toUpperCase()==='K')break;out.push([rr,cc]);if(b[rr][cc])break;if(type==='K')break;rr+=dr;cc+=dc}}
+      if(type==='K'&&!inCheck(b,color)){
+        const row=color==='w'?7:0,home=color==='w'?'K':'k',rook=color==='w'?'R':'r';
+        if(r===row&&c===4&&rights[color+'K']&&b[row][7]===rook&&!b[row][5]&&!b[row][6]&&!isAttacked(b,row,5,color==='w'?'b':'w')&&!isAttacked(b,row,6,color==='w'?'b':'w'))out.push([row,6]);
+        if(r===row&&c===4&&rights[color+'Q']&&b[row][0]===rook&&!b[row][1]&&!b[row][2]&&!b[row][3]&&!isAttacked(b,row,3,color==='w'?'b':'w')&&!isAttacked(b,row,2,color==='w'?'b':'w'))out.push([row,2]);
+      }
+    }
+    return out;
+  }
+  let castle={wK:true,wQ:true,bK:true,bQ:true};
+  function legalDestinations(r,c){
+    const p=board[r][c],color=colorOf(p),rights={...castle},moves=pseudoMoves(board,r,c,rights);
+    return moves.filter(([rr,cc])=>{const b=copyBoard(board),piece=b[r][c];b[r][c]='';b[rr][cc]=piece;
+      if(piece.toUpperCase()==='K'&&Math.abs(cc-c)===2){const rookFrom=cc>c?7:0,rookTo=cc>c?5:3;b[rr][rookTo]=b[rr][rookFrom];b[rr][rookFrom]=''}
+      if(piece.toUpperCase()==='P'&&(rr===0||rr===7))b[rr][cc]=color==='w'?'Q':'q';
+      return !inCheck(b,color)
+    });
+  }
+  function renderBoard(){
+    matchBoard.replaceChildren();
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const sq=document.createElement('button');sq.type='button';sq.className='match-square '+((r+c)%2?'dark':'light');sq.setAttribute('role','gridcell');sq.setAttribute('aria-label',String.fromCharCode(97+c)+(8-r));
+      if(chosen&&chosen[0]===r&&chosen[1]===c)sq.classList.add('selected');
+      if(available.some(m=>m[0]===r&&m[1]===c))sq.classList.add(board[r][c]?'capture-target':'target');
+      if(lastMove&&((lastMove.to[0]===r&&lastMove.to[1]===c)||(lastMove.from[0]===r&&lastMove.from[1]===c)))sq.classList.add(lastMove.capture&&lastMove.to[0]===r&&lastMove.to[1]===c?'capture-flash':'just-moved');
+      const p=board[r][c];if(p){const span=document.createElement('span');span.className='match-piece '+(colorOf(p)==='w'?'white':'black')+(p.toUpperCase()==='K'&&colorOf(p)==='w'?' king-piece':'');span.textContent=glyphs[p];if(lastMove&&lastMove.to[0]===r&&lastMove.to[1]===c)span.classList.add('enter-piece');sq.appendChild(span)}
+      sq.addEventListener('click',()=>clickSquare(r,c));matchBoard.appendChild(sq);
+    }
+    const check=inCheck(board,turn),hasMove=Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>colorOf(board[r][c])===turn?legalDestinations(r,c).length:0).some(Boolean)).some(Boolean);
+    matchOver=!hasMove;
+    document.getElementById('match-status').textContent=matchOver?(check?(turn==='w'?'Checkmate — Black wins':'Checkmate — White wins'):'Draw — stalemate'):(turn==='w'?'Your move':'Opponent to move')+(check?' · CHECK':'');
+    document.getElementById('match-turn-label').textContent='TURN '+moveCount;
+  }
+  function burstAt(r,c,captured){
+    const node=matchBoard.children[r*8+c];if(!node)return;const rect=node.getBoundingClientRect(),fx=document.createElement('span');fx.className='match-capture-fx';fx.textContent='✦';fx.style.left=(rect.left+rect.width/2-12)+'px';fx.style.top=(rect.top+rect.height/2-12)+'px';document.body.appendChild(fx);setTimeout(()=>fx.remove(),800);
+  }
+  function clickSquare(r,c){
+    if(matchOver)return;
+    if(chosen&&available.some(m=>m[0]===r&&m[1]===c)){makeMove(chosen,[r,c]);return}
+    if(colorOf(board[r][c])===turn){chosen=[r,c];available=legalDestinations(r,c);renderBoard();return}
+    chosen=null;available=[];renderBoard();
+  }
+  function makeMove(from,to){
+    const [r,c]=from,[rr,cc]=to,p=board[r][c],captured=board[rr][cc],color=colorOf(p);
+    if(captured)burstAt(rr,cc,captured);
+    board[r][c]='';board[rr][cc]=p;
+    if(p.toUpperCase()==='K'&&Math.abs(cc-c)===2){const rf=cc>c?7:0,rt=cc>c?5:3;board[rr][rt]=board[rr][rf];board[rr][rf]=''}
+    if(p.toUpperCase()==='P'&&(rr===0||rr===7))board[rr][cc]=color==='w'?'Q':'q';
+    if(p==='K'){castle.wK=false;castle.wQ=false}if(p==='k'){castle.bK=false;castle.bQ=false}
+    if(p==='R'&&r===7&&c===7)castle.wK=false;if(p==='R'&&r===7&&c===0)castle.wQ=false;
+    if(p==='r'&&r===0&&c===7)castle.bK=false;if(p==='r'&&r===0&&c===0)castle.bQ=false;
+    if(captured==='R'&&rr===7&&cc===7)castle.wK=false;if(captured==='R'&&rr===7&&cc===0)castle.wQ=false;
+    if(captured==='r'&&rr===0&&cc===7)castle.bK=false;if(captured==='r'&&rr===0&&cc===0)castle.bQ=false;
+    lastMove={from,to,capture:!!captured};chosen=null;available=[];turn=turn==='w'?'b':'w';if(turn==='w')moveCount++;
+    renderBoard();
+  }
+  function startMatch(){
+    const k=activeKing||kings.find(x=>x.id===selected),data=kingdomData[k?.id]||kingdomData.crown;
+    const detail={...k,kingdom:data};
     try{sessionStorage.setItem('chessFreeConfirmedKingdom',JSON.stringify(detail))}catch(e){}
     window.dispatchEvent(new CustomEvent('chessfree:kingdomconfirmed',{detail}));
-    document.getElementById('ability-confirm').textContent='Kingdom Confirmed ✓';
-    document.getElementById('ability-confirm').disabled=true;
-    document.getElementById('ability-footnote');
-  });
+    matchScreen.style.setProperty('--match-accent',data.accent);
+    document.getElementById('match-kingdom-name').textContent=data.name.toUpperCase();
+    document.getElementById('match-player-label').textContent=data.name.toUpperCase()+' · WHITE';
+    abilityScreen.classList.remove('active');matchScreen.classList.add('active');
+    board=initialBoard();turn='w';chosen=null;available=[];moveCount=1;lastMove=null;castle={wK:true,wQ:true,bK:true,bQ:true};matchOver=false;renderBoard();
+  }
+  document.getElementById('ability-confirm').addEventListener('click',startMatch);
+  document.getElementById('match-restart').addEventListener('click',()=>{board=initialBoard();turn='w';chosen=null;available=[];moveCount=1;lastMove=null;castle={wK:true,wQ:true,bK:true,bQ:true};matchOver=false;renderBoard()});
+  document.getElementById('match-change-king').addEventListener('click',()=>{matchScreen.classList.remove('active');screen.classList.add('active')});
+  document.getElementById('match-menu').addEventListener('click',()=>{matchScreen.classList.remove('active');abilityScreen.classList.add('active')});
+
 
   const dialog=document.getElementById('dialog'),title=document.getElementById('dialog-title'),content=document.getElementById('dialog-content');
   function show(name){title.textContent=name;content.replaceChildren();const p=document.createElement('p');p.textContent=name==='Settings'?'Settings will live here as the game systems are added. Visual atmosphere: forest wind, drifting leaves, glowing spores and moving light rays.':'Choose one of the four kings to lead your kingdom.';content.appendChild(p);dialog.classList.add('open');document.getElementById('close-dialog').focus()}

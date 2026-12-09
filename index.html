@@ -257,7 +257,7 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   <div class="match-meta"><span id="match-player-label">YOUR KINGDOM</span><span id="match-turn-label">HERO PHASE</span><span id="enemy-label">ENEMY LEGION</span></div>
   <div class="match-controls">
    <div class="match-unit-info" id="match-unit-info"><strong>No unit selected</strong>Choose one of your pieces to view its assignment and commands.</div>
-   <div class="match-command-row"><button id="cmd-move">Move</button><button id="cmd-attack">Attack</button><button id="cmd-item">Item</button><button id="cmd-wait">Wait</button><button id="cmd-end">End phase</button></div>
+   <div class="match-command-row"><button id="cmd-move">Move</button><button id="cmd-attack">Attack</button><button id="cmd-skill">Skill</button><button id="cmd-item">Item</button><button id="cmd-wait">Wait</button><button id="cmd-end">End phase</button></div>
   </div>
   <div class="match-rules" id="match-rules">ASSIGNMENTS: Commander leads the army. Guardian protects lanes. Mage deals ranged damage. Cleric restores allies. Cavalry flanks. Infantry holds the line. Defeat the enemy commander to win.</div>
   <div class="match-actions"><button id="match-restart">Restart battle</button><button id="match-change-king">Change kingdom</button></div>
@@ -411,11 +411,12 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
    const target=unitAt(r,c);if(target)return false;
    const dr=Math.abs(r-u.r),dc=Math.abs(c-u.c),d=Math.max(dr,dc);
    if(d<1||d>u.move)return false;
-   if(u.type==='N')return d<=3;
-   if(u.type==='R')return (dr===0||dc===0)&&pathClear(u,r,c);
-   if(u.type==='B')return dr===dc&&pathClear(u,r,c);
-   if(u.type==='Q'||u.type==='K')return pathClear(u,r,c);
-   if(u.type==='P')return (dr===1&&dc===0)||(u.team==='hero'&&u.r===6&&dr===2&&dc===0)||(u.team==='enemy'&&u.r===1&&dr===2&&dc===0);
+   if(u.type==='N')return ((dr===2&&dc===1)||(dr===1&&dc===2))||((dr===0||dc===0)&&d<=3&&pathClear(u,r,c));
+   if(u.type==='R')return (dr===0||dc===0)&&d<=2&&pathClear(u,r,c);
+   if(u.type==='B')return dr===dc&&d<=2&&pathClear(u,r,c);
+   if(u.type==='Q')return (dr===0||dc===0||dr===dc)&&d<=2&&pathClear(u,r,c);
+   if(u.type==='K')return d===1;
+   if(u.type==='P'){const forward=u.team==='hero'?-1:1;return (dr===1&&dc===0&&r-u.r===forward)||(u.team==='hero'&&u.r===6&&r===4&&c===u.c&&!unitAt(5,c))||(u.team==='enemy'&&u.r===1&&r===3&&c===u.c&&!unitAt(2,c));}
    return false;
   }
   function pathClear(u,r,c){const dr=Math.sign(r-u.r),dc=Math.sign(c-u.c);let rr=u.r+dr,cc=u.c+dc;while(rr!==r||cc!==c){if(unitAt(rr,cc))return false;rr+=dr;cc+=dc}return true}
@@ -441,7 +442,7 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
    const el=document.getElementById('match-unit-info'),u=selectedUnit;
    if(!u){el.innerHTML='<strong>No unit selected</strong>Choose one of your pieces to view its assignment and commands.'}
    else{const t=TYPES[u.type];el.innerHTML='<strong>'+t.name+' · '+t.role+'</strong>HP '+u.hp+'/'+u.maxHp+' · ATK '+u.atk+' · MOVE '+u.move+' · RANGE '+u.range+'<br>'+t.skill+(u.shield?' · SHIELDED':'')+(u.acted?' · ACTION USED':'')}
-   ['move','attack','item','wait'].forEach(x=>{const b=document.getElementById('cmd-'+x);b.classList.toggle('active',command===x);b.disabled=!u||u.team!=='hero'||u.acted||phase!=='hero'||battleOver});
+   ['move','attack','item','wait','skill'].forEach(x=>{const b=document.getElementById('cmd-'+x);b.classList.toggle('active',command===x);b.disabled=!u||u.team!=='hero'||u.acted||phase!=='hero'||battleOver||(x==='skill'&&u.skill)});
    document.getElementById('cmd-end').disabled=phase!=='hero'||battleOver;
   }
   function showFx(r,c,glyph){const el=matchBoard.children[pos(r,c)];if(!el)return;const b=el.getBoundingClientRect(),fx=document.createElement('span');fx.className='match-fx';fx.textContent=glyph;fx.style.left=(b.left+b.width/2-12)+'px';fx.style.top=(b.top+b.height/2-12)+'px';document.body.appendChild(fx);setTimeout(()=>fx.remove(),700)}
@@ -456,6 +457,16 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   function checkVictory(){const hero=units.some(u=>u.team==='hero'&&u.type==='K'),enemy=units.some(u=>u.team==='enemy'&&u.type==='K');if(!hero||!enemy){battleOver=true;document.getElementById('match-status').textContent=hero?'VICTORY — ENEMY COMMANDER DEFEATED':'DEFEAT — YOUR COMMANDER FALLEN';document.getElementById('match-rules').textContent=hero?'Your kingdom holds the throne hall.':'Your commander has fallen. Rally your army and try again.'}}
   function setCommand(name){if(!selectedUnit||selectedUnit.acted||phase!=='hero')return;command=name;renderBattle();document.getElementById('match-status').textContent=name==='move'?'SELECT A HIGHLIGHTED TILE':name==='attack'?'SELECT AN ENEMY IN RANGE':name==='item'?'CHOOSE AN ALLY TO HEAL OR HEAL YOURSELF':'READY'}
   ['move','attack','item','wait'].forEach(name=>document.getElementById('cmd-'+name).addEventListener('click',()=>{if(name==='wait'&&selectedUnit){selectedUnit.acted=true;selectedUnit=null;command=null;renderBattle()}else setCommand(name)}));
+  document.getElementById('cmd-skill').addEventListener('click',useUnitSkill);
+  function useUnitSkill(){const u=selectedUnit;if(!u||u.acted||u.skill||phase!=='hero')return;u.skill=true;u.acted=true;
+   if(u.type==='K'){const ally=units.filter(x=>x.team==='hero'&&x!==u&&dist(u,x)<=1&&x.hp<x.maxHp).sort((a,b)=>(b.maxHp-b.hp)-(a.maxHp-a.hp))[0];if(ally)ally.hp=Math.min(ally.maxHp,ally.hp+3);else u.hp=Math.min(u.maxHp,u.hp+3);showFx(u.r,u.c,'♛')}
+   if(u.type==='Q'){const enemy=units.filter(x=>x.team==='enemy'&&dist(u,x)<=3).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(enemy){enemy.hp-=7;showFx(enemy.r,enemy.c,'✹');if(enemy.hp<=0)units=units.filter(x=>x!==enemy)}}
+   if(u.type==='R'){u.shield=3;showFx(u.r,u.c,'🛡')}
+   if(u.type==='B'){const ally=units.filter(x=>x.team==='hero'&&dist(u,x)<=2&&x.hp<x.maxHp).sort((a,b)=>(b.maxHp-b.hp)-(a.maxHp-a.hp))[0];if(ally){ally.hp=Math.min(ally.maxHp,ally.hp+5);showFx(ally.r,ally.c,'✚')}else u.hp=Math.min(u.maxHp,u.hp+3)}
+   if(u.type==='N'){const enemy=units.filter(x=>x.team==='enemy'&&dist(u,x)<=2).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(enemy){enemy.hp-=5;showFx(enemy.r,enemy.c,'⚔');if(enemy.hp<=0)units=units.filter(x=>x!==enemy)}}
+   if(u.type==='P'){u.shield=2;showFx(u.r,u.c,'⬟')}
+   selectedUnit=null;command=null;checkVictory();renderBattle();
+  }
   document.getElementById('cmd-end').addEventListener('click',enemyPhase);
   function enemyPhase(){
    if(phase!=='hero'||battleOver)return;phase='enemy';selectedUnit=null;command=null;renderBattle();

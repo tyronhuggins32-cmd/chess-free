@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071611">
+<title>Chess Free — The Forgotten Grove</title>
+<style>
+:root{color-scheme:dark;--gold:#d8c17a;--green:#b8d98b;--ink:#071611}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071611;font-family:Georgia,"Times New Roman",serif}
+.scene{position:relative;isolation:isolate;width:100%;height:100svh;min-height:480px;overflow:hidden;background:#102a21}
+.backdrop{position:absolute;inset:-2.5%;z-index:-5;background-image:linear-gradient(90deg,rgba(3,15,11,.08) 0%,rgba(3,15,11,.04) 50%,rgba(3,15,11,.44) 100%),url("assets/forest-shrine.jpg");background-size:cover;background-position:center 52%;transform:scale(1.035);animation:slowDrift 28s ease-in-out infinite alternate}
+.backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,13,10,.16),transparent 32%,rgba(2,12,8,.12) 65%,rgba(2,10,7,.64))}
+@keyframes slowDrift{from{transform:scale(1.035) translate3d(-.25%,0,0)}to{transform:scale(1.09) translate3d(.35%,-.3%,0)}}
+.canopy{position:absolute;inset:-12% -5% 26%;z-index:-3;pointer-events:none;transform-origin:top center;animation:canopySway 7.5s ease-in-out infinite alternate}
+.canopy:before,.canopy:after{content:"";position:absolute;inset:0;background:
+radial-gradient(ellipse at 6% 12%,rgba(6,29,20,.72) 0 14%,transparent 31%),
+radial-gradient(ellipse at 24% 0%,rgba(8,41,27,.48) 0 17%,transparent 33%),
+radial-gradient(ellipse at 54% 7%,rgba(11,49,32,.45) 0 13%,transparent 29%),
+radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
+.canopy:after{filter:blur(13px);opacity:.7;transform:translateX(2%)}
+@keyframes canopySway{0%{transform:rotate(-.8deg) translateX(-.6%)}100%{transform:rotate(1deg) translateX(.9%)}}
+.light-rays{position:absolute;inset:-20% 18% 0 8%;z-index:-2;pointer-events:none;opacity:.55;background:repeating-linear-gradient(72deg,transparent 0 7%,rgba(202,255,198,.12) 7.15%,transparent 8.2% 14%);filter:blur(7px);mask-image:linear-gradient(180deg,#000,transparent 90%);animation:rays 12s ease-in-out infinite alternate}
+@keyframes rays{from{transform:translateX(-2%) skewX(-2deg);opacity:.32}to{transform:translateX(2%) skewX(2deg);opacity:.72}}
+.fog{position:absolute;inset:48% -15% 0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 35% 40%,rgba(171,224,139,.17),transparent 52%),radial-gradient(ellipse at 72% 62%,rgba(104,168,128,.14),transparent 42%);filter:blur(20px);animation:fogMove 18s ease-in-out infinite alternate}
+@keyframes fogMove{from{transform:translateX(-4%) scale(1)}to{transform:translateX(5%) scale(1.1)}}
+.veil{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(2,12,8,.05) 48%,rgba(2,10,7,.62) 100%);mix-blend-mode:multiply}
+.particles{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.particle{position:absolute;width:3px;height:3px;border-radius:50%;background:#dfff9a;box-shadow:0 0 8px 2px rgba(190,255,127,.55);opacity:0;animation:floatUp var(--duration) linear infinite;animation-delay:var(--delay)}
+@keyframes floatUp{0%{transform:translate3d(0,25px,0) scale(.6);opacity:0}15%{opacity:.8}75%{opacity:.55}100%{transform:translate3d(var(--drift),-120px,0) scale(1.15);opacity:0}}
+.leaf{position:absolute;top:-35px;width:13px;height:7px;border-radius:100% 0 100% 0;background:linear-gradient(130deg,#9acb61,#315c36);opacity:0;filter:drop-shadow(0 2px 3px #102a1c);animation:leafFall var(--duration) linear infinite;animation-delay:var(--delay)}
+@keyframes leafFall{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}12%{opacity:.8}50%{transform:translate3d(var(--drift),52vh,0) rotate(260deg)}100%{transform:translate3d(calc(var(--drift)*1.6),112vh,0) rotate(560deg);opacity:0}}
+.brand{position:absolute;left:clamp(24px,6vw,92px);top:clamp(24px,7vh,72px);z-index:3;color:#e4e3c8;text-shadow:0 3px 18px #07150f;letter-spacing:.28em;font-size:clamp(10px,1.05vw,14px);text-transform:uppercase;opacity:.82}
+.brand:before{content:"";display:inline-block;width:27px;height:1px;background:var(--gold);vertical-align:middle;margin-right:12px}
+.menu{position:absolute;z-index:4;right:clamp(24px,9vw,145px);top:50%;transform:translateY(-43%);width:clamp(225px,24vw,340px);display:flex;flex-direction:column;gap:0;filter:drop-shadow(0 12px 28px rgba(0,0,0,.42))}
+.menu:before{content:"";position:absolute;inset:-38px -34px;z-index:-1;background:radial-gradient(ellipse,rgba(2,13,8,.58),transparent 72%);filter:blur(12px)}
+.kicker{text-align:center;color:#d0d6b4;font-size:11px;letter-spacing:.34em;text-transform:uppercase;margin:0 0 12px;text-shadow:0 2px 9px #07150f}
+.heading{text-align:center;color:#f0e9c9;font-size:clamp(30px,4vw,52px);font-weight:400;line-height:.95;letter-spacing:.11em;text-transform:uppercase;text-shadow:0 3px 22px rgba(0,0,0,.85);margin:0 0 13px}
+.rule{height:1px;width:64%;margin:0 auto 26px;background:linear-gradient(90deg,transparent,rgba(219,199,126,.85),transparent)}
+.menu-button{position:relative;height:68px;border:1px solid rgba(218,204,150,.72);background:linear-gradient(100deg,rgba(17,39,28,.94),rgba(29,62,39,.9) 52%,rgba(14,34,25,.96));color:#f0e9cd;display:flex;align-items:center;justify-content:center;gap:13px;text-transform:uppercase;letter-spacing:.27em;font-family:inherit;font-size:15px;cursor:pointer;transition:background .25s,border-color .25s,transform .25s,color .25s;overflow:hidden}
+.menu-button+ .menu-button{margin-top:-1px}
+.menu-button:before{content:"";position:absolute;inset:4px;border:1px solid rgba(216,193,122,.15);pointer-events:none}
+.menu-button:after{content:"";position:absolute;top:0;left:-120%;width:55%;height:100%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(240,244,190,.18),transparent);transition:left .55s}
+.menu-button:hover,.menu-button:focus-visible{background:linear-gradient(100deg,rgba(47,75,43,.98),rgba(71,103,53,.96),rgba(32,58,37,.98));border-color:#f0df9b;color:#fff4ca;outline:none;z-index:1;transform:translateX(-4px)}
+.menu-button:hover:after,.menu-button:focus-visible:after{left:150%}
+.menu-button .glyph{font-size:18px;color:var(--gold);letter-spacing:0}
+.menu-button:active{transform:translateX(-2px) scale(.99)}
+.subline{margin:17px 0 0;text-align:center;color:rgba(222,229,195,.65);font-size:10px;letter-spacing:.19em;text-transform:uppercase}
+.corner{position:absolute;z-index:2;bottom:24px;left:clamp(24px,6vw,92px);color:rgba(227,235,207,.58);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.sound{position:absolute;z-index:5;right:24px;bottom:20px;border:1px solid rgba(215,219,181,.32);background:rgba(5,18,12,.42);color:rgba(238,239,213,.75);font:10px Georgia,serif;letter-spacing:.15em;padding:9px 12px;cursor:pointer}
+.dialog-backdrop{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(1,8,5,.72);backdrop-filter:blur(8px)}
+.dialog-backdrop.open{display:flex}
+.dialog{width:min(420px,100%);padding:30px;border:1px solid rgba(216,193,122,.7);background:linear-gradient(145deg,rgba(13,35,24,.98),rgba(5,18,13,.99));box-shadow:0 20px 80px #0009;color:#e9e7c9}
+.dialog h2{margin:0 0 22px;text-align:center;font-size:25px;font-weight:400;letter-spacing:.18em;text-transform:uppercase}
+.dialog p{color:#c7d1b7;font:13px/1.6 Georgia,serif}
+.dialog-actions{display:flex;justify-content:center;margin-top:24px}
+.dialog button{border:1px solid var(--gold);background:#1b3827;color:#eee8cd;padding:11px 25px;font:12px Georgia,serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+@media(max-width:700px){.backdrop{background-position:46% center}.veil{background:linear-gradient(90deg,rgba(2,10,7,.15),rgba(2,10,7,.3) 30%,rgba(2,10,7,.76))}.menu{right:50%;top:54%;transform:translate(50%,-35%);width:min(78vw,330px)}.brand{top:26px}.corner{bottom:19px;font-size:8px}.menu-button{height:61px}.heading{font-size:38px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="scene" aria-label="Chess Free main menu">
+  <div class="backdrop" aria-hidden="true"></div><div class="canopy" aria-hidden="true"></div><div class="light-rays" aria-hidden="true"></div><div class="fog" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+  <div class="particles" id="particles" aria-hidden="true"></div>
+  <div class="brand">A quiet kingdom awaits</div>
+  <section class="menu" aria-label="Main menu">
+    <p class="kicker">The forest remembers</p>
+    <h1 class="heading">Chess Free</h1>
+    <div class="rule"></div>
+    <button class="menu-button" id="start"><span class="glyph">✦</span>Start</button>
+    <button class="menu-button" id="settings"><span class="glyph">⚙</span>Settings</button>
+    <p class="subline">A new game begins beyond the trees</p>
+  </section>
+  <div class="corner">✧ &nbsp; The Forgotten Grove &nbsp; ✧</div>
+  <button class="sound" id="sound" aria-pressed="false">SOUND: OFF</button>
+</main>
+<div class="dialog-backdrop" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+  <section class="dialog"><h2 id="dialog-title">Settings</h2><div id="dialog-content"></div><div class="dialog-actions"><button id="close-dialog">Return</button></div></section>
+</div>
+<script>
+(() => {
+  const layer=document.getElementById('particles');
+  let seed=7; const random=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  for(let i=0;i<34;i++){
+    const p=document.createElement('i');p.className='particle';
+    p.style.left=(random()*100)+'%';p.style.top=(35+random()*65)+'%';
+    p.style.setProperty('--duration',(8+random()*13)+'s');
+    p.style.setProperty('--delay',(-random()*18)+'s');
+    p.style.setProperty('--drift',(-35+random()*70)+'px');layer.appendChild(p);
+  }
+  for(let i=0;i<13;i++){
+    const l=document.createElement('i');l.className='leaf';
+    l.style.left=(random()*100)+'%';l.style.setProperty('--duration',(9+random()*12)+'s');
+    l.style.setProperty('--delay',(-random()*20)+'s');l.style.setProperty('--drift',(-100+random()*200)+'px');layer.appendChild(l);
+  }
+  const dialog=document.getElementById('dialog'),title=document.getElementById('dialog-title'),content=document.getElementById('dialog-content');
+  function show(name){
+    title.textContent=name;
+    content.innerHTML=name==='Settings'
+      ? '<p>Settings will live here as the game systems are added.</p><p>Visual atmosphere: forest wind, drifting leaves, glowing spores and moving light rays.</p>'
+      : '<p>The starting screen is ready. Connect this button to your chess mode or game setup when that flow is implemented.</p>';
+    dialog.classList.add('open');document.getElementById('close-dialog').focus();
+  }
+  document.getElementById('start').addEventListener('click',()=>show('Start'));
+  document.getElementById('settings').addEventListener('click',()=>show('Settings'));
+  document.getElementById('close-dialog').addEventListener('click',()=>dialog.classList.remove('open'));
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.classList.remove('open')});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')dialog.classList.remove('open')});
+  document.getElementById('sound').addEventListener('click',e=>{
+    const on=e.currentTarget.getAttribute('aria-pressed')!=='true';
+    e.currentTarget.setAttribute('aria-pressed',String(on));
+    e.currentTarget.textContent='SOUND: '+(on?'ON':'OFF');
+  });
+})();
+</script>
+</body>
+</html>

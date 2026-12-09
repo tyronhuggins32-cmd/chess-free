@@ -110,6 +110,38 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
 .selection-note{text-align:center;color:rgba(222,226,198,.48);font-size:9px;letter-spacing:.13em;text-transform:uppercase;margin-top:12px}
 @media(max-width:760px){#character-screen{overflow:auto}.select-shell{width:min(94vw,560px);padding-top:18px}.select-heading{margin:22px 0 16px}.king-layout{grid-template-columns:1fr;gap:13px}.king-grid{gap:9px}.king-card{min-height:174px;padding:13px}.king-details{min-height:440px}.detail-emblem{font-size:62px;margin:4px 0}.king-blurb{font-size:11px}.step-label{font-size:8px}.king-type{font-size:8px}}
 @media(max-width:390px){.king-grid{grid-template-columns:1fr}.king-card{min-height:145px}.king-card .king-name{margin-top:9px}.king-details{min-height:420px}}
+
+/* Kingdom ability preview */
+#kingdom-abilities{position:fixed;inset:0;z-index:9;display:none;overflow:auto;background:linear-gradient(180deg,rgba(3,14,10,.42),rgba(2,10,7,.9)),url("assets/forest-shrine.jpg") center/cover}
+#kingdom-abilities.active{display:block;animation:screenReveal .45s ease both}
+.ability-shell{position:relative;width:min(1120px,94vw);min-height:100%;margin:auto;padding:24px 0 30px}
+.ability-heading{text-align:center;margin:22px auto 18px}
+.ability-heading .kicker{margin-bottom:9px}
+.ability-heading h1{font-weight:400;font-size:clamp(27px,4vw,48px);letter-spacing:.12em;text-transform:uppercase;color:#f0e9c9;margin:0}
+.ability-heading p{color:rgba(225,229,201,.72);font-size:12px;line-height:1.5}
+.ability-summary{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+.ability-pill{border:1px solid color-mix(in srgb,var(--king-accent,#d8c17a) 60%,transparent);background:rgba(5,18,12,.68);padding:9px 13px;color:#e8e5c9;font-size:9px;letter-spacing:.13em;text-transform:uppercase}
+.piece-ability-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.piece-ability{position:relative;min-height:145px;padding:16px;border:1px solid rgba(218,199,142,.28);background:linear-gradient(145deg,rgba(14,37,25,.94),rgba(4,15,11,.96));box-shadow:0 10px 26px #0005}
+.piece-ability .piece-line{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.piece-symbol{font-size:30px;color:var(--king-accent,#d8c17a);width:36px;text-align:center}
+.piece-name{color:#f1ebcf;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+.piece-role{color:var(--king-accent,#d8c17a);font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+.piece-copy{color:rgba(229,231,207,.78);font-size:11px;line-height:1.55;margin:0}
+.ability-rules{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:14px}
+.king-ultimate{padding:17px 19px;border:1px solid var(--king-accent,#d8c17a);background:linear-gradient(110deg,rgba(42,62,34,.88),rgba(8,22,15,.95))}
+.king-ultimate small,.rule-panel small{display:block;color:var(--king-accent,#d8c17a);font-size:9px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.king-ultimate h2{margin:0 0 7px;color:#f1ebcf;font-size:18px;font-weight:400;letter-spacing:.12em;text-transform:uppercase}
+.king-ultimate p,.rule-panel p{margin:0;color:rgba(230,232,210,.75);font-size:11px;line-height:1.55}
+.rule-panel{padding:17px 19px;border:1px solid rgba(218,199,142,.26);background:rgba(4,16,11,.9)}
+.ability-actions{display:flex;gap:10px;justify-content:center;margin:18px 0 0}
+.ability-actions button{min-height:47px;padding:0 23px;border:1px solid var(--king-accent,#d8c17a);background:rgba(22,48,30,.96);color:#f2edcf;font:11px Georgia,serif;letter-spacing:.17em;text-transform:uppercase;cursor:pointer}
+.ability-actions button.secondary{border-color:rgba(218,199,142,.4);background:rgba(5,17,12,.8)}
+.ability-actions button:hover{filter:brightness(1.25)}
+.ability-footnote{text-align:center;color:rgba(222,226,198,.48);font-size:9px;letter-spacing:.12em;text-transform:uppercase;margin:13px 0}
+@media(max-width:680px){.piece-ability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.piece-ability{min-height:157px;padding:12px}.ability-rules{grid-template-columns:1fr}.ability-shell{padding-top:14px}.ability-heading{margin:19px auto 12px}.piece-name{font-size:12px}.piece-copy{font-size:10px}}
+@media(max-width:380px){.piece-ability-grid{grid-template-columns:1fr}.piece-ability{min-height:unset}}
+
 </style>
 </head>
 <body>
@@ -156,6 +188,20 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   </div>
 </section>
 
+<section id="kingdom-abilities" aria-label="Kingdom piece abilities">
+  <div class="ability-shell">
+    <header class="select-top"><button class="back-btn" id="back-kings">← &nbsp; Change King</button><div class="step-label">KINGDOM CODEX &nbsp; / &nbsp; 02 — PIECE ABILITIES</div></header>
+    <div class="ability-heading"><p class="kicker">One crown. Six distinct fighters.</p><h1 id="ability-king-title">Frost Kingdom</h1><p id="ability-king-desc">Every piece carries the power of its kingdom.</p><div class="ability-summary" id="ability-summary"></div></div>
+    <div class="piece-ability-grid" id="piece-ability-grid"></div>
+    <div class="ability-rules">
+      <section class="king-ultimate"><small>Kingdom ultimate · Limited charge</small><h2 id="ultimate-title"></h2><p id="ultimate-copy"></p></section>
+      <section class="rule-panel"><small>Fair-play rules</small><p>Normal chess movement, captures, check, and checkmate remain unchanged. Abilities add effects to legal moves; they never grant an illegal move or allow a king to remain in check. Each ability has a cooldown or limited charge, and temporary effects expire automatically.</p></section>
+    </div>
+    <div class="ability-actions"><button class="secondary" id="ability-back">Choose another king</button><button id="ability-confirm">Confirm kingdom</button></div>
+    <p class="ability-footnote">Kingdom powers are tactical bonuses — not replacements for chess strategy.</p>
+  </div>
+</section>
+
 <div class="dialog-backdrop" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
   <section class="dialog"><h2 id="dialog-title">Settings</h2><div id="dialog-content"></div><div class="dialog-actions"><button id="close-dialog">Return</button></div></section>
 </div>
@@ -193,16 +239,86 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   const home=document.getElementById('home-screen'),screen=document.getElementById('character-screen');
   document.getElementById('start').addEventListener('click',()=>{home.style.display='none';screen.classList.add('active');selectKing(selected)});
   document.getElementById('back-home').addEventListener('click',()=>{screen.classList.remove('active');home.style.display='block'});
-  document.getElementById('continue-game').addEventListener('click',()=>{
-    const k=kings.find(x=>x.id===selected);
-    try{sessionStorage.setItem('chessFreeSelectedKing',JSON.stringify({id:k.id,name:k.name,ability:k.ability}))}catch(e){}
-    const event=new CustomEvent('chessfree:kingselected',{detail:{...k}});window.dispatchEvent(event);
-    const dialog=document.getElementById('dialog');document.getElementById('dialog-title').textContent=k.name+' Selected';
-    const content=document.getElementById('dialog-content');content.replaceChildren();
-    const p=document.createElement('p');p.textContent=k.name+' is now your ruler. Your king and '+k.ability+' have been saved for the next game setup.';content.appendChild(p);
-    const note=document.createElement('p');note.textContent='The next step can connect this selection to the chess match setup.';content.appendChild(note);
-    dialog.classList.add('open');
+  const abilityScreen=document.getElementById('kingdom-abilities');
+  const kingdomData={
+    frost:{name:'Frost Kingdom',specialty:'Defense · Freezing · Area control',accent:'#9dd9ec',desc:'A patient kingdom that protects its formation and slows enemy pressure.',pieces:[
+      ['♔','King','Frost Aura','Once per match, protect adjacent allies from the next enemy piece ability. The king keeps all normal king movement and check rules.'],
+      ['♕','Queen','Ice Storm','After a legal move, chill up to two adjacent enemy pieces; their next ability is delayed by one turn.'],
+      ['♖','Rook','Frozen Fortress','Once every 5 turns, shield the first allied piece directly behind this rook from one ability effect.'],
+      ['♗','Bishop','Ice Lance','A legal bishop capture marks its target with frost; that piece cannot trigger an ability on its next turn.'],
+      ['♘','Knight','Blizzard Leap','After a legal knight move, leave a one-turn frost zone on its starting square that weakens enemy ability effects there.'],
+      ['♙','Pawn','Ice Shield','After advancing two or more ranks from its starting square, gain a one-use shield against an ability effect.']
+    ],ultimate:['Absolute Zero','Once per match, choose up to two non-king enemy pieces. Their special abilities are disabled for one full turn; they can still move and capture normally.']},
+    medieval:{name:'Medieval Kingdom',specialty:'Combat · Strength · Captures',accent:'#dcb778',desc:'A battle-hardened army built around coordinated attacks and rewarding captures.',pieces:[
+      ['♔','King','War Command','Nearby friendly pieces gain a small ability-resistance bonus while within one square of the king. Does not alter check or king movement.'],
+      ['♕','Queen','Execution','Once every 4 turns, a legal queen capture refunds one energy point to the kingdom ability meter.'],
+      ['♖','Rook','Siege Wall','When unmoved, the rook projects a guard along its rank and file; the first allied piece on that line resists one ability effect.'],
+      ['♗','Bishop','Holy Strike','A bishop that makes a legal capture empowers the next friendly piece ability used within two turns.'],
+      ['♘','Knight','Cavalry Charge','After a legal capture, the knight gains one charge; spend it next turn to strengthen its ability effect, not its movement.'],
+      ['♙','Pawn','Battle Training','A pawn that reaches the 4th or 5th rank gains one training charge, usable to resist one enemy ability effect.']
+    ],ultimate:['Royal Assault','Once per match, empower all friendly pieces for two turns: their next ability costs less energy or has its cooldown reduced by one turn.']},
+    captain:{name:'Captain Kingdom',specialty:'Mobility · Tricks · Tempo',accent:'#7fc8c7',desc:'A nimble, unpredictable kingdom that wins through timing and clever positional play.',pieces:[
+      ['♔','King',"Captain's Orders",'Once every 5 turns, grant one friendly piece a one-turn ability cooldown reduction. Its chess move must still be legal.'],
+      ['♕','Queen','Tidal Strike','After a legal move, create a brief control zone around the queen that weakens enemy ability effects in adjacent squares.'],
+      ['♖','Rook','Cannon Barrage','Once every 4 turns, mark one unobstructed square along the rook’s rank or file; enemy abilities triggered there are weakened. Does not attack through pieces.'],
+      ['♗','Bishop','Tidal Current','Once every 4 turns, the bishop may activate a current after a normal diagonal move, reducing the cooldown of one adjacent ally.'],
+      ['♘','Knight','Boarding Party','After a legal knight jump over occupied squares, gain one tempo charge that strengthens its next ability effect.'],
+      ['♙','Pawn','Swashbuckler','Once every 5 turns, a pawn that did not capture may retreat one square toward its home rank, only if that square is empty and the move does not expose its king to check.']
+    ],ultimate:['Tidal Wave','Once per match, select a 3×3 area. Enemy pieces in it have their next ability delayed by one turn; pieces are not pushed and their chess positions do not change.']},
+    farmer:{name:'Farmer Kingdom',specialty:'Growth · Preparation · Sustainability',accent:'#a5cf83',desc:'A resilient kingdom that turns patient development into lasting advantages.',pieces:[
+      ['♔','King',"Nature's Blessing",'Friendly pieces adjacent to the king resist the next minor ability effect once every 5 turns.'],
+      ['♕','Queen','Wild Growth','Once every 5 turns, create a two-turn growth zone around the queen that reduces allied ability cooldowns by one turn.'],
+      ['♖','Rook','Living Fortress','If the rook has not moved for two turns, it gains one guard charge against an ability effect. The charge is lost when it moves.'],
+      ['♗','Bishop','Thorn Shot','After a legal bishop move, mark one diagonal square it attacks; an enemy ability activated from that square is weakened for one turn.'],
+      ['♘','Knight','Wild Charge','When a knight moves to a square not adjacent to any enemy piece, gain one energy toward the kingdom ultimate.'],
+      ['♙','Pawn','Harvest Growth','Each pawn that safely advances two squares from its starting square grants a small amount of shared kingdom energy, once per pawn.']
+    ],ultimate:['Nature Awakens','Once per match, restore one ability charge to up to three friendly pieces and grant them resistance to the next enemy ability effect.']},
+    crown:{name:'Crown Kingdom',specialty:'Balance · Adaptability · Command',accent:'#d8c17a',desc:'A flexible kingdom for players who want dependable tools without a hard specialization.',pieces:[
+      ['♔','King','Royal Guard','Once every 5 turns, protect one adjacent friendly piece from the next enemy ability effect.'],
+      ['♕','Queen','Regal Tempo','After a legal queen move, reduce one friendly piece’s ability cooldown by one turn.'],
+      ['♖','Rook','Royal Rampart','When unmoved, the rook grants one allied piece on its rank or file resistance to the next ability effect.'],
+      ['♗','Bishop','Guiding Light','Once every 4 turns, mark one diagonally connected ally; its next ability gains a small duration bonus.'],
+      ['♘','Knight','Royal Flank','After a legal knight move to a square adjacent to an enemy, gain one tactical charge for its next ability.'],
+      ['♙','Pawn','Steady Advance','A pawn that advances without being captured earns a small shared energy bonus once every three turns.']
+    ],ultimate:['Royal Decree','Once per match, choose up to two friendly pieces. Refresh one ability charge on each and protect them from the next minor enemy ability effect.']}
+  };
+  let activeKing=null;
+  function openAbilities(){
+    const k=kings.find(x=>x.id===selected);if(!k)return;activeKing=k;
+    const data=kingdomData[k.id]||kingdomData.crown;
+    abilityScreen.style.setProperty('--king-accent',data.accent);
+    document.getElementById('ability-king-title').textContent=data.name;
+    document.getElementById('ability-king-desc').textContent=data.desc;
+    const summary=document.getElementById('ability-summary');summary.replaceChildren();
+    [data.specialty,'6 unique piece abilities','1 kingdom ultimate'].forEach(label=>{const pill=document.createElement('span');pill.className='ability-pill';pill.textContent=label;summary.appendChild(pill)});
+    const pieceGrid=document.getElementById('piece-ability-grid');pieceGrid.replaceChildren();
+    data.pieces.forEach(([symbol,piece,name,copy])=>{
+      const card=document.createElement('article');card.className='piece-ability';
+      const line=document.createElement('div');line.className='piece-line';
+      const icon=document.createElement('span');icon.className='piece-symbol';icon.textContent=symbol;
+      const meta=document.createElement('div');const title=document.createElement('div');title.className='piece-name';title.textContent=piece;const ability=document.createElement('div');ability.className='piece-role';ability.textContent=name;meta.append(title,ability);line.append(icon,meta);
+      const text=document.createElement('p');text.className='piece-copy';text.textContent=copy;card.append(line,text);pieceGrid.appendChild(card);
+    });
+    document.getElementById('ultimate-title').textContent=data.ultimate[0];
+    document.getElementById('ultimate-copy').textContent=data.ultimate[1];
+    screen.classList.remove('active');abilityScreen.classList.add('active');
+    try{sessionStorage.setItem('chessFreeSelectedKing',JSON.stringify({id:k.id,name:data.name,ultimate:data.ultimate[0],specialty:data.specialty,pieces:data.pieces}))}catch(e){}
+    window.dispatchEvent(new CustomEvent('chessfree:kingselected',{detail:{...k,kingdom:data}}));
+  }
+  document.getElementById('continue-game').addEventListener('click',openAbilities);
+  document.getElementById('back-kings').addEventListener('click',()=>{abilityScreen.classList.remove('active');screen.classList.add('active')});
+  document.getElementById('ability-back').addEventListener('click',()=>{abilityScreen.classList.remove('active');screen.classList.add('active')});
+  document.getElementById('ability-confirm').addEventListener('click',()=>{
+    if(!activeKing)return;
+    const data=kingdomData[activeKing.id]||kingdomData.crown;
+    const detail={...activeKing,kingdom:data};
+    try{sessionStorage.setItem('chessFreeConfirmedKingdom',JSON.stringify(detail))}catch(e){}
+    window.dispatchEvent(new CustomEvent('chessfree:kingdomconfirmed',{detail}));
+    document.getElementById('ability-confirm').textContent='Kingdom Confirmed ✓';
+    document.getElementById('ability-confirm').disabled=true;
+    document.getElementById('ability-footnote');
   });
+
   const dialog=document.getElementById('dialog'),title=document.getElementById('dialog-title'),content=document.getElementById('dialog-content');
   function show(name){title.textContent=name;content.replaceChildren();const p=document.createElement('p');p.textContent=name==='Settings'?'Settings will live here as the game systems are added. Visual atmosphere: forest wind, drifting leaves, glowing spores and moving light rays.':'Choose one of the four kings to lead your kingdom.';content.appendChild(p);dialog.classList.add('open');document.getElementById('close-dialog').focus()}
   document.getElementById('settings').addEventListener('click',()=>show('Settings'));

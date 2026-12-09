@@ -144,38 +144,50 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
 
 </style>
 <style>
-/* Live chess match */
-#match-screen{position:fixed;inset:0;z-index:11;display:none;overflow:auto;background:radial-gradient(ellipse at 50% 12%,rgba(42,70,48,.42),rgba(3,13,9,.98) 72%);color:#eee9ce}
+/* Kingdom battlefield — pixel-art tactical RPG */
+#match-screen{position:fixed;inset:0;z-index:11;display:none;overflow:auto;color:#f3e6bd;background:#17120f}
 #match-screen.active{display:block;animation:screenReveal .45s ease both}
-.match-shell{width:min(1040px,96vw);min-height:100%;margin:auto;padding:18px 0 28px;display:flex;flex-direction:column;align-items:center}
-.match-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.match-brand{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--match-accent,#d8c17a)}
-.match-status{font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-align:center;color:#e8e5c9;min-height:22px}
-.match-board-wrap{width:min( min(76vh,90vw),720px);max-width:100%;padding:8px;border:1px solid color-mix(in srgb,var(--match-accent,#d8c17a) 75%,transparent);background:linear-gradient(145deg,#1a3022,#08140e);box-shadow:0 18px 55px #0009,0 0 35px color-mix(in srgb,var(--match-accent,#d8c17a) 15%,transparent)}
-#match-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1}
-.match-square{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-width:0;border:0;padding:0;cursor:pointer;font-family:"Segoe UI Symbol","DejaVu Sans",serif}
-.match-square.light{background:#d7c8a4}.match-square.dark{background:#657b62}
-.match-square:focus-visible{outline:3px solid #fff;outline-offset:-4px;z-index:2}
-.match-square.selected{box-shadow:inset 0 0 0 4px var(--match-accent,#d8c17a);background-image:radial-gradient(circle,color-mix(in srgb,var(--match-accent,#d8c17a) 55%,transparent),transparent 72%)}
-.match-square.target:after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:#183e27aa;border:2px solid #d7efb5}
-.match-square.capture-target:after{content:"";position:absolute;inset:5%;border:4px solid #f4c36d;border-radius:50%;box-shadow:inset 0 0 15px #f4c36d88}
-.match-piece{position:relative;z-index:1;font-size:clamp(24px,6.2vw,62px);line-height:1;user-select:none;filter:drop-shadow(0 3px 2px #0007);transition:transform .18s,filter .18s}
-.match-piece.white{color:#fff9e9;-webkit-text-stroke:1px #354033}.match-piece.black{color:#202820;-webkit-text-stroke:1px #eee5ca}
-.match-piece.king-piece{filter:drop-shadow(0 0 7px var(--match-accent,#d8c17a)) drop-shadow(0 3px 2px #0008)}
-.match-square.just-moved{animation:squarePulse .65s ease}
-@keyframes squarePulse{0%{box-shadow:inset 0 0 0 0 var(--match-accent)}45%{box-shadow:inset 0 0 0 7px var(--match-accent);filter:brightness(1.2)}100%{box-shadow:inset 0 0 0 0 transparent}}
-.match-square.capture-flash{animation:captureFlash .7s ease}
-@keyframes captureFlash{0%{box-shadow:inset 0 0 0 0 #ffd27a}35%{box-shadow:inset 0 0 0 8px #ffd27a;filter:brightness(1.55)}100%{box-shadow:inset 0 0 0 0 transparent}}
-.match-piece.enter-piece{animation:pieceDrop .35s cubic-bezier(.2,.8,.2,1)}
-@keyframes pieceDrop{0%{transform:translateY(-18px) scale(.55);opacity:.2}70%{transform:translateY(2px) scale(1.12)}100%{transform:translateY(0) scale(1);opacity:1}}
-.match-meta{width:min(720px,100%);display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;color:#cbd2b7;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
-.match-legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;color:#bfc8ae;font-size:10px}
-.match-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:15px}
-.match-actions button{min-height:43px;padding:0 18px;border:1px solid color-mix(in srgb,var(--match-accent,#d8c17a) 70%,transparent);background:#142b1d;color:#f0e9c9;font:11px Georgia,serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
-.match-actions button:hover{filter:brightness(1.3)}
-.match-capture-fx{position:fixed;pointer-events:none;z-index:20;font-size:26px;color:#ffe3a0;text-shadow:0 0 18px #ffb84d;animation:captureBurst .75s ease-out forwards}
-@keyframes captureBurst{0%{transform:scale(.3) rotate(-20deg);opacity:0}35%{transform:scale(1.35) rotate(12deg);opacity:1}100%{transform:scale(1.8) translateY(-35px);opacity:0}}
-@media(max-width:560px){.match-shell{padding-top:12px}.match-board-wrap{width:96vw;padding:4px}.match-meta{font-size:8px}.match-piece{font-size:clamp(23px,9vw,43px)}.match-top .back-btn{padding:9px 10px;font-size:9px}}
+.match-shell{width:min(1080px,100vw);min-height:100%;margin:auto;padding:12px 14px 24px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,rgba(17,12,10,.16),rgba(13,8,8,.82)),repeating-linear-gradient(90deg,transparent 0 11%,#0000000c 11.2% 11.5%),radial-gradient(ellipse at 50% 20%,#66503b,#211914 72%);position:relative}
+.match-shell:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,#090807aa,transparent 18%,transparent 82%,#090807aa),repeating-linear-gradient(90deg,transparent 0 17%,#b88d4b12 17.2% 17.8%)}
+.match-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.match-brand{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--match-accent,#d8c17a);text-shadow:0 2px 4px #000}
+.match-status{font-size:11px;letter-spacing:.13em;text-transform:uppercase;text-align:center;color:#f1dfae;min-height:22px;text-shadow:0 2px 4px #000}
+.match-arena{width:min(850px,100%);padding:clamp(5px,1vw,12px);position:relative;border:5px ridge #80603a;background:linear-gradient(180deg,#47372b,#211914);box-shadow:0 15px 50px #000c,inset 0 0 0 2px #d1a45a55}
+.match-arena:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background:repeating-linear-gradient(0deg,transparent 0 56px,#1b130e33 57px 59px),linear-gradient(90deg,#100b0877,transparent 14%,transparent 86%,#100b0877)}
+.match-banner{display:flex;justify-content:space-between;align-items:center;padding:3px 7px 7px;color:#dfc28b;font:10px Georgia,serif;letter-spacing:.18em;text-transform:uppercase}
+#match-board{position:relative;z-index:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;border:3px solid #4d3825;background:#49392b}
+.match-square{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;border:1px solid #3e3026;padding:0;cursor:pointer;overflow:hidden}
+.match-square.light{background:linear-gradient(135deg,#d9c99c,#b6a077)}
+.match-square.dark{background:linear-gradient(135deg,#806747,#57422f)}
+.match-square:before{content:"";position:absolute;inset:0;opacity:.13;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 17px,#493725 18px 19px),repeating-linear-gradient(90deg,transparent 0 19px,#493725 20px 21px)}
+.match-square.selected{box-shadow:inset 0 0 0 4px var(--match-accent,#d8c17a);filter:brightness(1.18)}
+.match-square.move-target:after{content:"";position:absolute;width:18%;height:18%;border-radius:50%;background:#e9d59a99;border:2px solid #fff0b5;z-index:2}
+.match-square.attack-target{box-shadow:inset 0 0 0 4px #e34f35;animation:targetPulse .8s infinite alternate}
+@keyframes targetPulse{to{filter:brightness(1.3)}}
+.unit-sprite{position:relative;z-index:3;width:88%;height:91%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(2px 3px 1px #17110d);image-rendering:pixelated;transition:transform .18s}
+.unit-sprite svg{width:100%;height:100%;overflow:visible;image-rendering:pixelated}
+.unit-sprite.hero{filter:drop-shadow(0 0 6px var(--match-accent)) drop-shadow(2px 3px 1px #17110d)}
+.unit-hp{position:absolute;z-index:4;left:12%;right:12%;bottom:4%;height:4px;background:#241b16;border:1px solid #16110e}
+.unit-hp i{display:block;height:100%;background:#7cc66a}
+.unit-hp.low i{background:#e35c43}
+.match-square.just-moved{animation:tileImpact .55s ease}
+@keyframes tileImpact{0%{box-shadow:inset 0 0 0 0 var(--match-accent)}40%{box-shadow:inset 0 0 0 7px var(--match-accent);filter:brightness(1.5)}100%{box-shadow:inset 0 0 0 0 transparent}}
+.match-square.hit{animation:hitImpact .55s ease}
+@keyframes hitImpact{20%{background:#f5c16b;filter:brightness(1.8)}100%{filter:brightness(1)}}
+.match-controls{width:min(850px,100%);display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px;padding:10px;border:1px solid #987448;background:linear-gradient(110deg,#2a211a,#17110e);box-shadow:0 8px 25px #0008}
+.match-unit-info{font-size:10px;line-height:1.55;color:#e9d6ae;letter-spacing:.06em}
+.match-unit-info strong{display:block;color:#f6e7c1;font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+.match-command-row{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.match-command-row button,.match-actions button{min-height:38px;padding:0 12px;border:1px solid #a98450;background:linear-gradient(#57432d,#302317);color:#f5e6c1;font:10px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.match-command-row button:disabled{opacity:.35;cursor:not-allowed}
+.match-command-row button.active{background:#8a642e;border-color:#f0d28a}
+.match-meta{width:min(850px,100%);display:flex;justify-content:space-between;gap:8px;margin:8px 0;color:#d8bd8b;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.match-rules{width:min(850px,100%);padding:8px 10px;border:1px solid #5f4931;background:#211812;color:#bda77f;font-size:10px;line-height:1.55}
+.match-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.match-fx{position:fixed;z-index:20;pointer-events:none;font-size:24px;animation:burstFx .65s ease-out forwards;text-shadow:0 0 14px #ffd36b}
+@keyframes burstFx{0%{transform:scale(.2);opacity:0}35%{transform:scale(1.5);opacity:1}100%{transform:scale(2) translateY(-22px);opacity:0}}
+@media(max-width:600px){.match-shell{padding:8px 5px 18px}.match-arena{padding:4px}.match-controls{grid-template-columns:1fr}.match-command-row{justify-content:center}.match-command-row button{flex:1;min-width:65px;padding:0 6px}.match-meta{font-size:8px}.match-brand{font-size:8px}.unit-sprite{width:96%;height:94%}}
+@media(prefers-reduced-motion:reduce){.match-square,.unit-sprite{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -237,14 +249,18 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
 </section>
 
 
-<section id="match-screen" aria-label="Chess match">
+<section id="match-screen" aria-label="Kingdom tactical battle">
  <div class="match-shell">
-  <div class="match-top"><button class="back-btn" id="match-menu">← Kingdom</button><div class="match-brand" id="match-kingdom-name">KINGDOM MATCH</div><div class="match-brand">CHESS FREE</div></div>
-  <div class="match-status" id="match-status" aria-live="polite">White to move</div>
-  <div class="match-board-wrap"><div id="match-board" role="grid" aria-label="Chess board"></div></div>
-  <div class="match-meta"><span id="match-player-label">YOUR KINGDOM · WHITE</span><span id="match-turn-label">TURN 1</span><span>OPPONENT · BLACK</span></div>
-  <div class="match-legend"><span>● Select a piece</span><span>● Choose a highlighted square</span><span>✦ Captures trigger impact effects</span></div>
-  <div class="match-actions"><button id="match-restart">Restart match</button><button id="match-change-king">Change kingdom</button></div>
+  <div class="match-top"><button class="back-btn" id="match-menu">← Kingdom</button><div class="match-brand" id="match-kingdom-name">KINGDOM BATTLE</div><div class="match-brand">TACTICAL RPG</div></div>
+  <div class="match-status" id="match-status" aria-live="polite">HERO PHASE — SELECT A UNIT</div>
+  <div class="match-arena"><div class="match-banner"><span>⚜ ROYAL THRONE HALL ⚜</span><span id="arena-round">ROUND 1</span></div><div id="match-board" role="grid" aria-label="Tactical battlefield"></div></div>
+  <div class="match-meta"><span id="match-player-label">YOUR KINGDOM</span><span id="match-turn-label">HERO PHASE</span><span id="enemy-label">ENEMY LEGION</span></div>
+  <div class="match-controls">
+   <div class="match-unit-info" id="match-unit-info"><strong>No unit selected</strong>Choose one of your pieces to view its assignment and commands.</div>
+   <div class="match-command-row"><button id="cmd-move">Move</button><button id="cmd-attack">Attack</button><button id="cmd-item">Item</button><button id="cmd-wait">Wait</button><button id="cmd-end">End phase</button></div>
+  </div>
+  <div class="match-rules" id="match-rules">ASSIGNMENTS: Commander leads the army. Guardian protects lanes. Mage deals ranged damage. Cleric restores allies. Cavalry flanks. Infantry holds the line. Defeat the enemy commander to win.</div>
+  <div class="match-actions"><button id="match-restart">Restart battle</button><button id="match-change-king">Change kingdom</button></div>
  </div>
 </section>
 
@@ -355,109 +371,123 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   document.getElementById('back-kings').addEventListener('click',()=>{abilityScreen.classList.remove('active');screen.classList.add('active')});
   document.getElementById('ability-back').addEventListener('click',()=>{abilityScreen.classList.remove('active');screen.classList.add('active')});
   const matchScreen=document.getElementById('match-screen'),matchBoard=document.getElementById('match-board');
-  const glyphs={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-  const initialBoard=()=>[
-    ['r','n','b','q','k','b','n','r'],Array(8).fill('p'),...Array.from({length:4},()=>Array(8).fill('')),Array(8).fill('P'),['R','N','B','Q','K','B','N','R']
-  ];
-  let board=initialBoard(),turn='w',chosen=null,available=[],moveCount=1,lastMove=null,matchOver=false;
-  const colorOf=p=>!p?'':p===p.toUpperCase()?'w':'b';
-  const inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
-  const copyBoard=b=>b.map(row=>row.slice());
-  function findKing(b,color){const k=color==='w'?'K':'k';for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]===k)return [r,c];return null}
-  function isAttacked(b,r,c,by){
-    const pawn=by==='w'?'P':'p',dir=by==='w'?-1:1;
-    for(const dc of [-1,1])if(inside(r-dir,c+dc)&&b[r-dir][c+dc]===pawn)return true;
-    const knight=by==='w'?'N':'n';
-    for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])if(inside(r+dr,c+dc)&&b[r+dr][c+dc]===knight)return true;
-    for(const [dr,dc,pieces] of [[-1,0,['R','Q']],[1,0,['R','Q']],[0,-1,['R','Q']],[0,1,['R','Q']],[-1,-1,['B','Q']],[1,1,['B','Q']],[-1,1,['B','Q']],[1,-1,['B','Q']]]){
-      let rr=r+dr,cc=c+dc;while(inside(rr,cc)){const p=b[rr][cc];if(p){if(colorOf(p)===by&&(pieces.includes(p.toUpperCase())||p.toUpperCase()==='K'&&Math.abs(rr-r)<=1))return true;break}rr+=dr;cc+=dc}
-    }
-    return false;
+  const TYPES={
+   K:{name:'Commander',role:'Royal commander',hp:16,atk:4,move:1,range:1,skill:'Royal Order: once per battle, rally one ally for +3 HP.',symbol:'♔'},
+   Q:{name:'Spellweaver',role:'Arcane artillery',hp:9,atk:5,move:2,range:3,skill:'Arcane Burst: deal +2 damage to a target within three tiles.',symbol:'✦'},
+   R:{name:'Guardian',role:'Frontline defender',hp:15,atk:4,move:2,range:1,skill:'Fortify: reduce incoming damage by 2 until your next turn.',symbol:'▣'},
+   B:{name:'Cleric',role:'Healer and support',hp:10,atk:2,move:2,range:2,skill:'Mend: restore 4 HP to an ally within two tiles.',symbol:'✚'},
+   N:{name:'Cavalry',role:'Mobile striker',hp:11,atk:4,move:3,range:1,skill:'Charge: move up to three tiles, then strike an adjacent enemy.',symbol:'⚔'},
+   P:{name:'Infantry',role:'Line holder',hp:8,atk:3,move:1,range:1,skill:'Brace: gain a shield that blocks 2 damage.',symbol:'⚒'}
+  };
+  const enemyTypes={K:'K',Q:'Q',R:'R',B:'B',N:'N',P:'P'};
+  let units=[],selectedUnit=null,command=null,round=1,phase='hero',heroAccent='#d8c17a',heroName='Crown Kingdom',battleOver=false,skillUsed=false;
+  const pos=(r,c)=>r*8+c,inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8,dist=(a,b)=>Math.max(Math.abs(a.r-b.r),Math.abs(a.c-b.c));
+  function makeUnit(team,type,r,c,index){const t=TYPES[type];return{id:team+type+index,team,type,r,c,hp:t.hp,maxHp:t.hp,atk:t.atk,move:t.move,range:t.range,acted:false,shield:0,skill:false}}
+  function resetBattle(){
+   units=[];let id=0;
+   const back=['R','N','B','Q','K','B','N','R'];
+   back.forEach((t,c)=>units.push(makeUnit('enemy',t,0,c,id++)));
+   for(let c=0;c<8;c++)units.push(makeUnit('enemy','P',1,c,id++));
+   back.forEach((t,c)=>units.push(makeUnit('hero',t,7,c,id++)));
+   for(let c=0;c<8;c++)units.push(makeUnit('hero','P',6,c,id++));
+   round=1;phase='hero';selectedUnit=null;command=null;battleOver=false;skillUsed=false;renderBattle();
   }
-  function inCheck(b,color){const k=findKing(b,color);return !k||isAttacked(b,k[0],k[1],color==='w'?'b':'w')}
-  function pseudoMoves(b,r,c,rights){
-    const p=b[r][c],color=colorOf(p),type=p.toUpperCase(),out=[];
-    const add=(rr,cc)=>{if(inside(rr,cc)&&colorOf(b[rr][cc])!==color&&b[rr][cc]?.toUpperCase()!=='K')out.push([rr,cc])};
-    if(type==='P'){
-      const d=color==='w'?-1:1,start=color==='w'?6:1;
-      if(inside(r+d,c)&&!b[r+d][c]){add(r+d,c);if(r===start&&!b[r+2*d][c])add(r+2*d,c)}
-      for(const dc of [-1,1])if(inside(r+d,c+dc)&&colorOf(b[r+d][c+dc])=== (color==='w'?'b':'w'))add(r+d,c+dc);
-    }else if(type==='N'){for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])add(r+dr,c+dc)}
-    else{
-      const dirs=type==='B'?[[-1,-1],[-1,1],[1,-1],[1,1]]:type==='R'?[[-1,0],[1,0],[0,-1],[0,1]]:type==='Q'?[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
-      for(const [dr,dc] of dirs){let rr=r+dr,cc=c+dc;while(inside(rr,cc)){if(colorOf(b[rr][cc])===color)break;if(b[rr][cc]?.toUpperCase()==='K')break;out.push([rr,cc]);if(b[rr][cc])break;if(type==='K')break;rr+=dr;cc+=dc}}
-      if(type==='K'&&!inCheck(b,color)){
-        const row=color==='w'?7:0,home=color==='w'?'K':'k',rook=color==='w'?'R':'r';
-        if(r===row&&c===4&&rights[color+'K']&&b[row][7]===rook&&!b[row][5]&&!b[row][6]&&!isAttacked(b,row,5,color==='w'?'b':'w')&&!isAttacked(b,row,6,color==='w'?'b':'w'))out.push([row,6]);
-        if(r===row&&c===4&&rights[color+'Q']&&b[row][0]===rook&&!b[row][1]&&!b[row][2]&&!b[row][3]&&!isAttacked(b,row,3,color==='w'?'b':'w')&&!isAttacked(b,row,2,color==='w'?'b':'w'))out.push([row,2]);
-      }
-    }
-    return out;
+  function unitAt(r,c){return units.find(u=>u.hp>0&&u.r===r&&u.c===c)}
+  function spriteSVG(u){
+   const hero=u.team==='hero',main=hero?heroAccent:'#9a9a9a',dark=hero?'#40302a':'#25282b',metal=hero?'#d8bd78':'#68717a',skin=hero?'#e8bd83':'#a8a08e';
+   const blocks={
+    K:[[10,4,12,5,metal],[8,9,16,5,main],[6,14,20,14,dark],[4,25,24,7,metal],[7,32,7,12,dark],[18,32,7,12,dark],[2,43,12,4,metal],[19,43,12,4,metal],[12,0,4,6,metal],[6,6,4,4,skin],[18,6,4,4,skin]],
+    Q:[[13,2,8,7,main],[8,9,17,6,skin],[6,15,21,17,main],[2,20,6,12,metal],[25,20,6,12,metal],[8,32,7,12,dark],[19,32,7,12,dark],[8,0,3,5,metal],[22,0,3,5,metal],[13,0,8,3,metal]],
+    R:[[8,7,17,8,metal],[5,15,23,16,main],[2,19,7,13,dark],[24,19,7,13,dark],[7,31,8,13,dark],[19,31,8,13,dark],[3,42,12,4,metal],[20,42,12,4,metal],[10,2,5,6,metal],[19,2,5,6,metal]],
+    B:[[12,3,9,7,metal],[9,10,15,7,skin],[7,17,20,17,main],[3,20,5,13,metal],[26,20,5,13,metal],[8,34,7,9,dark],[19,34,7,9,dark],[5,43,11,4,metal],[20,43,11,4,metal],[15,0,3,9,metal]],
+    N:[[11,4,13,8,skin],[8,12,17,9,main],[4,19,25,13,dark],[1,21,8,8,metal],[23,21,8,8,metal],[8,32,8,11,dark],[20,32,8,11,dark],[5,42,12,5,metal],[20,42,12,5,metal],[22,0,5,16,metal]],
+    P:[[12,5,9,8,skin],[8,13,17,6,metal],[7,19,19,15,main],[3,20,6,12,dark],[24,20,6,12,dark],[9,34,7,9,dark],[19,34,7,9,dark],[6,43,11,4,metal],[20,43,11,4,metal]]
+   };
+   const rects=blocks[u.type].map(([x,y,w,h,fill])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#17120f" stroke-width="1"/>').join('');
+   const extra=u.type==='Q'?'<path d="M16 13 L16 3 M12 7 L16 3 L20 7" stroke="#b99bff" stroke-width="3" fill="none"/>':u.type==='K'?'<path d="M16 0V8 M12 4H20" stroke="'+metal+'" stroke-width="3"/>':u.type==='N'?'<path d="M27 3L35 0L31 23" stroke="'+metal+'" stroke-width="3" fill="none"/>':'';
+   return '<svg viewBox="0 0 36 49" aria-hidden="true" shape-rendering="crispEdges">'+(u.type==='Q'&&hero?'<ellipse cx="18" cy="24" rx="17" ry="22" fill="#9c69ff" opacity=".22"/>':'')+rects+extra+'<rect x="13" y="16" width="3" height="3" fill="#17120f"/><rect x="21" y="16" width="3" height="3" fill="#17120f"/></svg>';
   }
-  let castle={wK:true,wQ:true,bK:true,bQ:true};
-  function legalDestinations(r,c){
-    const p=board[r][c],color=colorOf(p),rights={...castle},moves=pseudoMoves(board,r,c,rights);
-    return moves.filter(([rr,cc])=>{const b=copyBoard(board),piece=b[r][c];b[r][c]='';b[rr][cc]=piece;
-      if(piece.toUpperCase()==='K'&&Math.abs(cc-c)===2){const rookFrom=cc>c?7:0,rookTo=cc>c?5:3;b[rr][rookTo]=b[rr][rookFrom];b[rr][rookFrom]=''}
-      if(piece.toUpperCase()==='P'&&(rr===0||rr===7))b[rr][cc]=color==='w'?'Q':'q';
-      return !inCheck(b,color)
-    });
+  function canMove(u,r,c){
+   const target=unitAt(r,c);if(target)return false;
+   const dr=Math.abs(r-u.r),dc=Math.abs(c-u.c),d=Math.max(dr,dc);
+   if(d<1||d>u.move)return false;
+   if(u.type==='N')return d<=3;
+   if(u.type==='R')return (dr===0||dc===0)&&pathClear(u,r,c);
+   if(u.type==='B')return dr===dc&&pathClear(u,r,c);
+   if(u.type==='Q'||u.type==='K')return pathClear(u,r,c);
+   if(u.type==='P')return (dr===1&&dc===0)||(u.team==='hero'&&u.r===6&&dr===2&&dc===0)||(u.team==='enemy'&&u.r===1&&dr===2&&dc===0);
+   return false;
   }
-  function renderBoard(){
-    matchBoard.replaceChildren();
-    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-      const sq=document.createElement('button');sq.type='button';sq.className='match-square '+((r+c)%2?'dark':'light');sq.setAttribute('role','gridcell');sq.setAttribute('aria-label',String.fromCharCode(97+c)+(8-r));
-      if(chosen&&chosen[0]===r&&chosen[1]===c)sq.classList.add('selected');
-      if(available.some(m=>m[0]===r&&m[1]===c))sq.classList.add(board[r][c]?'capture-target':'target');
-      if(lastMove&&((lastMove.to[0]===r&&lastMove.to[1]===c)||(lastMove.from[0]===r&&lastMove.from[1]===c)))sq.classList.add(lastMove.capture&&lastMove.to[0]===r&&lastMove.to[1]===c?'capture-flash':'just-moved');
-      const p=board[r][c];if(p){const span=document.createElement('span');span.className='match-piece '+(colorOf(p)==='w'?'white':'black')+(p.toUpperCase()==='K'&&colorOf(p)==='w'?' king-piece':'');span.textContent=glyphs[p];if(lastMove&&lastMove.to[0]===r&&lastMove.to[1]===c)span.classList.add('enter-piece');sq.appendChild(span)}
-      sq.addEventListener('click',()=>clickSquare(r,c));matchBoard.appendChild(sq);
-    }
-    const check=inCheck(board,turn),hasMove=Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>colorOf(board[r][c])===turn?legalDestinations(r,c).length:0).some(Boolean)).some(Boolean);
-    matchOver=!hasMove;
-    document.getElementById('match-status').textContent=matchOver?(check?(turn==='w'?'Checkmate — Black wins':'Checkmate — White wins'):'Draw — stalemate'):(turn==='w'?'Your move':'Opponent to move')+(check?' · CHECK':'');
-    document.getElementById('match-turn-label').textContent='TURN '+moveCount;
+  function pathClear(u,r,c){const dr=Math.sign(r-u.r),dc=Math.sign(c-u.c);let rr=u.r+dr,cc=u.c+dc;while(rr!==r||cc!==c){if(unitAt(rr,cc))return false;rr+=dr;cc+=dc}return true}
+  function canAttack(u,v){return v&&v.team!==u.team&&dist(u,v)<=u.range&&(u.type==='Q'||u.type==='B'||u.type==='P'||u.type==='K'||u.type==='R'||u.type==='N')}
+  function renderBattle(){
+   matchBoard.replaceChildren();
+   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const sq=document.createElement('button');sq.type='button';sq.className='match-square '+((r+c)%2?'dark':'light');
+    const u=unitAt(r,c);
+    if(selectedUnit&&selectedUnit.r===r&&selectedUnit.c===c)sq.classList.add('selected');
+    if(command==='move'&&selectedUnit&&canMove(selectedUnit,r,c))sq.classList.add('move-target');
+    if(command==='attack'&&selectedUnit&&canAttack(selectedUnit,u))sq.classList.add('attack-target');
+    if(u){const sprite=document.createElement('div');sprite.className='unit-sprite'+(u.type==='K'?' hero':'');sprite.innerHTML=spriteSVG(u);sq.appendChild(sprite);
+     const hp=document.createElement('span');hp.className='unit-hp'+(u.hp/u.maxHp<.35?' low':'');const fill=document.createElement('i');fill.style.width=(u.hp/u.maxHp*100)+'%';hp.appendChild(fill);sq.appendChild(hp)}
+    sq.addEventListener('click',()=>squareClick(r,c));matchBoard.appendChild(sq);
+   }
+   document.getElementById('arena-round').textContent='ROUND '+round;
+   document.getElementById('match-turn-label').textContent=phase.toUpperCase()+' PHASE';
+   document.getElementById('match-status').textContent=battleOver?'BATTLE COMPLETE':phase.toUpperCase()+' PHASE — '+(phase==='hero'?'YOUR ARMY':'ENEMY LEGION');
+   updateUnitPanel();
   }
-  function burstAt(r,c,captured){
-    const node=matchBoard.children[r*8+c];if(!node)return;const rect=node.getBoundingClientRect(),fx=document.createElement('span');fx.className='match-capture-fx';fx.textContent='✦';fx.style.left=(rect.left+rect.width/2-12)+'px';fx.style.top=(rect.top+rect.height/2-12)+'px';document.body.appendChild(fx);setTimeout(()=>fx.remove(),800);
+  function updateUnitPanel(){
+   const el=document.getElementById('match-unit-info'),u=selectedUnit;
+   if(!u){el.innerHTML='<strong>No unit selected</strong>Choose one of your pieces to view its assignment and commands.'}
+   else{const t=TYPES[u.type];el.innerHTML='<strong>'+t.name+' · '+t.role+'</strong>HP '+u.hp+'/'+u.maxHp+' · ATK '+u.atk+' · MOVE '+u.move+' · RANGE '+u.range+'<br>'+t.skill+(u.shield?' · SHIELDED':'')+(u.acted?' · ACTION USED':'')}
+   ['move','attack','item','wait'].forEach(x=>{const b=document.getElementById('cmd-'+x);b.classList.toggle('active',command===x);b.disabled=!u||u.team!=='hero'||u.acted||phase!=='hero'||battleOver});
+   document.getElementById('cmd-end').disabled=phase!=='hero'||battleOver;
   }
-  function clickSquare(r,c){
-    if(matchOver)return;
-    if(chosen&&available.some(m=>m[0]===r&&m[1]===c)){makeMove(chosen,[r,c]);return}
-    if(colorOf(board[r][c])===turn){chosen=[r,c];available=legalDestinations(r,c);renderBoard();return}
-    chosen=null;available=[];renderBoard();
+  function showFx(r,c,glyph){const el=matchBoard.children[pos(r,c)];if(!el)return;const b=el.getBoundingClientRect(),fx=document.createElement('span');fx.className='match-fx';fx.textContent=glyph;fx.style.left=(b.left+b.width/2-12)+'px';fx.style.top=(b.top+b.height/2-12)+'px';document.body.appendChild(fx);setTimeout(()=>fx.remove(),700)}
+  function squareClick(r,c){
+   if(battleOver||phase!=='hero')return;const target=unitAt(r,c);
+   if(command==='move'&&selectedUnit&&canMove(selectedUnit,r,c)){selectedUnit.r=r;selectedUnit.c=c;selectedUnit.acted=true;showFx(r,c,'✦');selectedUnit=null;command=null;renderBattle();return}
+   if(command==='attack'&&selectedUnit&&canAttack(selectedUnit,target)){strike(selectedUnit,target);return}
+   if(command==='item'&&selectedUnit){const ally=target&&target.team==='hero'&&dist(selectedUnit,target)<=1?target:selectedUnit;ally.hp=Math.min(ally.maxHp,ally.hp+3);selectedUnit.acted=true;showFx(ally.r,ally.c,'✚');selectedUnit=null;command=null;renderBattle();return}
+   if(target&&target.team==='hero'&&!target.acted){selectedUnit=target;command=null}else{selectedUnit=null;command=null}renderBattle();
   }
-  function makeMove(from,to){
-    const [r,c]=from,[rr,cc]=to,p=board[r][c],captured=board[rr][cc],color=colorOf(p);
-    if(captured)burstAt(rr,cc,captured);
-    board[r][c]='';board[rr][cc]=p;
-    if(p.toUpperCase()==='K'&&Math.abs(cc-c)===2){const rf=cc>c?7:0,rt=cc>c?5:3;board[rr][rt]=board[rr][rf];board[rr][rf]=''}
-    if(p.toUpperCase()==='P'&&(rr===0||rr===7))board[rr][cc]=color==='w'?'Q':'q';
-    if(p==='K'){castle.wK=false;castle.wQ=false}if(p==='k'){castle.bK=false;castle.bQ=false}
-    if(p==='R'&&r===7&&c===7)castle.wK=false;if(p==='R'&&r===7&&c===0)castle.wQ=false;
-    if(p==='r'&&r===0&&c===7)castle.bK=false;if(p==='r'&&r===0&&c===0)castle.bQ=false;
-    if(captured==='R'&&rr===7&&cc===7)castle.wK=false;if(captured==='R'&&rr===7&&cc===0)castle.wQ=false;
-    if(captured==='r'&&rr===0&&cc===7)castle.bK=false;if(captured==='r'&&rr===0&&cc===0)castle.bQ=false;
-    lastMove={from,to,capture:!!captured};chosen=null;available=[];turn=turn==='w'?'b':'w';if(turn==='w')moveCount++;
-    renderBoard();
+  function strike(attacker,target,bonus=0){target.hp-=Math.max(1,attacker.atk+bonus-target.shield);target.shield=0;attacker.acted=true;showFx(target.r,target.c,'✹');if(target.hp<=0){units=units.filter(x=>x!==target);showFx(target.r,target.c,'✦')}selectedUnit=null;command=null;checkVictory();renderBattle()}
+  function checkVictory(){const hero=units.some(u=>u.team==='hero'&&u.type==='K'),enemy=units.some(u=>u.team==='enemy'&&u.type==='K');if(!hero||!enemy){battleOver=true;document.getElementById('match-status').textContent=hero?'VICTORY — ENEMY COMMANDER DEFEATED':'DEFEAT — YOUR COMMANDER FALLEN';document.getElementById('match-rules').textContent=hero?'Your kingdom holds the throne hall.':'Your commander has fallen. Rally your army and try again.'}}
+  function setCommand(name){if(!selectedUnit||selectedUnit.acted||phase!=='hero')return;command=name;renderBattle();document.getElementById('match-status').textContent=name==='move'?'SELECT A HIGHLIGHTED TILE':name==='attack'?'SELECT AN ENEMY IN RANGE':name==='item'?'CHOOSE AN ALLY TO HEAL OR HEAL YOURSELF':'READY'}
+  ['move','attack','item','wait'].forEach(name=>document.getElementById('cmd-'+name).addEventListener('click',()=>{if(name==='wait'&&selectedUnit){selectedUnit.acted=true;selectedUnit=null;command=null;renderBattle()}else setCommand(name)}));
+  document.getElementById('cmd-end').addEventListener('click',enemyPhase);
+  function enemyPhase(){
+   if(phase!=='hero'||battleOver)return;phase='enemy';selectedUnit=null;command=null;renderBattle();
+   const enemies=units.filter(u=>u.team==='enemy'&&!u.acted);
+   enemies.forEach(e=>{if(battleOver)return;const heroes=units.filter(u=>u.team==='hero');if(!heroes.length)return;
+    heroes.sort((a,b)=>dist(e,a)-dist(e,b));const victim=heroes[0];
+    if(dist(e,victim)<=e.range){strikeAI(e,victim);return}
+    const opts=[];for(let r=Math.max(0,e.r-e.move);r<=Math.min(7,e.r+e.move);r++)for(let c=Math.max(0,e.c-e.move);c<=Math.min(7,e.c+e.move);c++)if(canMove(e,r,c))opts.push([r,c]);
+    if(opts.length){opts.sort((a,b)=>Math.abs(a[0]-victim.r)+Math.abs(a[1]-victim.c)-Math.abs(b[0]-victim.r)-Math.abs(b[1]-victim.c));e.r=opts[0][0];e.c=opts[0][1]}
+    e.acted=true;
+   });
+   if(!battleOver){phase='hero';round++;units.filter(u=>u.team==='hero'||u.team==='enemy').forEach(u=>{u.acted=false});units.filter(u=>u.team==='hero').forEach(u=>u.shield=0);document.getElementById('match-rules').textContent='YOUR PHASE: move units, attack enemies, use an item to restore 3 HP, or wait. End phase to let the enemy army act.'}
+   checkVictory();renderBattle();
   }
+  function strikeAI(a,t){t.hp-=Math.max(1,a.atk-t.shield);t.shield=0;a.acted=true;showFx(t.r,t.c,'✹');if(t.hp<=0)units=units.filter(u=>u!==t);checkVictory()}
   function startMatch(){
-    const k=activeKing||kings.find(x=>x.id===selected),data=kingdomData[k?.id]||kingdomData.crown;
-    const detail={...k,kingdom:data};
-    try{sessionStorage.setItem('chessFreeConfirmedKingdom',JSON.stringify(detail))}catch(e){}
-    window.dispatchEvent(new CustomEvent('chessfree:kingdomconfirmed',{detail}));
-    matchScreen.style.setProperty('--match-accent',data.accent);
-    document.getElementById('match-kingdom-name').textContent=data.name.toUpperCase();
-    document.getElementById('match-player-label').textContent=data.name.toUpperCase()+' · WHITE';
-    abilityScreen.classList.remove('active');matchScreen.classList.add('active');
-    board=initialBoard();turn='w';chosen=null;available=[];moveCount=1;lastMove=null;castle={wK:true,wQ:true,bK:true,bQ:true};matchOver=false;renderBoard();
+   const k=activeKing||kings.find(x=>x.id===selected),data=kingdomData[k?.id]||kingdomData.crown;
+   heroAccent=k?.accent||data.accent;heroName=k?.name||data.name;
+   try{sessionStorage.setItem('chessFreeConfirmedKingdom',JSON.stringify({...k,kingdom:data}))}catch(e){}
+   window.dispatchEvent(new CustomEvent('chessfree:kingdomconfirmed',{detail:{...k,kingdom:data}}));
+   matchScreen.style.setProperty('--match-accent',heroAccent);
+   document.getElementById('match-kingdom-name').textContent=heroName.toUpperCase();
+   document.getElementById('match-player-label').textContent=heroName.toUpperCase()+' · YOUR ARMY';
+   document.getElementById('enemy-label').textContent='RIVAL LEGION';
+   abilityScreen.classList.remove('active');matchScreen.classList.add('active');
+   document.getElementById('match-rules').textContent='ASSIGNMENTS: Commander leads. Guardian protects. Spellweaver attacks from range. Cleric heals. Cavalry flanks. Infantry holds the line. Each unit acts once per round. Defeat the enemy commander.';
+   resetBattle();
   }
   document.getElementById('ability-confirm').addEventListener('click',startMatch);
-  document.getElementById('match-restart').addEventListener('click',()=>{board=initialBoard();turn='w';chosen=null;available=[];moveCount=1;lastMove=null;castle={wK:true,wQ:true,bK:true,bQ:true};matchOver=false;renderBoard()});
+  document.getElementById('match-restart').addEventListener('click',resetBattle);
   document.getElementById('match-change-king').addEventListener('click',()=>{matchScreen.classList.remove('active');screen.classList.add('active')});
   document.getElementById('match-menu').addEventListener('click',()=>{matchScreen.classList.remove('active');abilityScreen.classList.add('active')});
-
-
   const dialog=document.getElementById('dialog'),title=document.getElementById('dialog-title'),content=document.getElementById('dialog-content');
   function show(name){title.textContent=name;content.replaceChildren();const p=document.createElement('p');p.textContent=name==='Settings'?'Settings will live here as the game systems are added. Visual atmosphere: forest wind, drifting leaves, glowing spores and moving light rays.':'Choose one of the four kings to lead your kingdom.';content.appendChild(p);dialog.classList.add('open');document.getElementById('close-dialog').focus()}
   document.getElementById('settings').addEventListener('click',()=>show('Settings'));

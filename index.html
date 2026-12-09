@@ -188,6 +188,12 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
 @keyframes burstFx{0%{transform:scale(.2);opacity:0}35%{transform:scale(1.5);opacity:1}100%{transform:scale(2) translateY(-22px);opacity:0}}
 @media(max-width:600px){.match-shell{padding:8px 5px 18px}.match-arena{padding:4px}.match-controls{grid-template-columns:1fr}.match-command-row{justify-content:center}.match-command-row button{flex:1;min-width:65px;padding:0 6px}.match-meta{font-size:8px}.match-brand{font-size:8px}.unit-sprite{width:96%;height:94%}}
 @media(prefers-reduced-motion:reduce){.match-square,.unit-sprite{animation:none!important;transition:none!important}}
+
+/* Detailed pixel-art kingdom units from the generated character sheet */
+.sprite-art{display:block;width:100%;height:100%;background-image:url("assets/kingdom-units.webp");background-repeat:no-repeat;background-size:300% 200%;image-rendering:pixelated;filter:drop-shadow(1px 2px 1px #130d09)}
+.sprite-art-K{background-position:0% 0%}.sprite-art-Q{background-position:50% 0%}.sprite-art-R{background-position:100% 0%}.sprite-art-B{background-position:0% 100%}.sprite-art-N{background-position:50% 100%}.sprite-art-P{background-position:100% 100%}
+.unit-sprite:not(.hero) .sprite-art{filter:grayscale(.82) brightness(.58) contrast(1.2) drop-shadow(1px 2px 1px #080604)}
+.unit-sprite.hero .sprite-art{filter:drop-shadow(0 0 5px var(--match-accent)) drop-shadow(1px 2px 1px #130d09)}
 </style>
 </head>
 <body>
@@ -393,20 +399,7 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
    round=1;phase='hero';selectedUnit=null;command=null;battleOver=false;skillUsed=false;renderBattle();
   }
   function unitAt(r,c){return units.find(u=>u.hp>0&&u.r===r&&u.c===c)}
-  function spriteSVG(u){
-   const hero=u.team==='hero',main=hero?heroAccent:'#9a9a9a',dark=hero?'#40302a':'#25282b',metal=hero?'#d8bd78':'#68717a',skin=hero?'#e8bd83':'#a8a08e';
-   const blocks={
-    K:[[10,4,12,5,metal],[8,9,16,5,main],[6,14,20,14,dark],[4,25,24,7,metal],[7,32,7,12,dark],[18,32,7,12,dark],[2,43,12,4,metal],[19,43,12,4,metal],[12,0,4,6,metal],[6,6,4,4,skin],[18,6,4,4,skin]],
-    Q:[[13,2,8,7,main],[8,9,17,6,skin],[6,15,21,17,main],[2,20,6,12,metal],[25,20,6,12,metal],[8,32,7,12,dark],[19,32,7,12,dark],[8,0,3,5,metal],[22,0,3,5,metal],[13,0,8,3,metal]],
-    R:[[8,7,17,8,metal],[5,15,23,16,main],[2,19,7,13,dark],[24,19,7,13,dark],[7,31,8,13,dark],[19,31,8,13,dark],[3,42,12,4,metal],[20,42,12,4,metal],[10,2,5,6,metal],[19,2,5,6,metal]],
-    B:[[12,3,9,7,metal],[9,10,15,7,skin],[7,17,20,17,main],[3,20,5,13,metal],[26,20,5,13,metal],[8,34,7,9,dark],[19,34,7,9,dark],[5,43,11,4,metal],[20,43,11,4,metal],[15,0,3,9,metal]],
-    N:[[11,4,13,8,skin],[8,12,17,9,main],[4,19,25,13,dark],[1,21,8,8,metal],[23,21,8,8,metal],[8,32,8,11,dark],[20,32,8,11,dark],[5,42,12,5,metal],[20,42,12,5,metal],[22,0,5,16,metal]],
-    P:[[12,5,9,8,skin],[8,13,17,6,metal],[7,19,19,15,main],[3,20,6,12,dark],[24,20,6,12,dark],[9,34,7,9,dark],[19,34,7,9,dark],[6,43,11,4,metal],[20,43,11,4,metal]]
-   };
-   const rects=blocks[u.type].map(([x,y,w,h,fill])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="#17120f" stroke-width="1"/>').join('');
-   const extra=u.type==='Q'?'<path d="M16 13 L16 3 M12 7 L16 3 L20 7" stroke="#b99bff" stroke-width="3" fill="none"/>':u.type==='K'?'<path d="M16 0V8 M12 4H20" stroke="'+metal+'" stroke-width="3"/>':u.type==='N'?'<path d="M27 3L35 0L31 23" stroke="'+metal+'" stroke-width="3" fill="none"/>':'';
-   return '<svg viewBox="0 0 36 49" aria-hidden="true" shape-rendering="crispEdges">'+(u.type==='Q'&&hero?'<ellipse cx="18" cy="24" rx="17" ry="22" fill="#9c69ff" opacity=".22"/>':'')+rects+extra+'<rect x="13" y="16" width="3" height="3" fill="#17120f"/><rect x="21" y="16" width="3" height="3" fill="#17120f"/></svg>';
-  }
+  function spriteSVG(u){return '<span class="sprite-art sprite-art-'+u.type+'" role="img" aria-label="'+TYPES[u.type].name+'"></span>';}
   function canMove(u,r,c){
    const target=unitAt(r,c);if(target)return false;
    const dr=Math.abs(r-u.r),dc=Math.abs(c-u.c),d=Math.max(dr,dc);

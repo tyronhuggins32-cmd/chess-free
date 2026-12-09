@@ -427,7 +427,7 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
     const sq=document.createElement('button');sq.type='button';sq.className='match-square '+((r+c)%2?'dark':'light');
     const u=unitAt(r,c);
     if(selectedUnit&&selectedUnit.r===r&&selectedUnit.c===c)sq.classList.add('selected');
-    if(command==='move'&&selectedUnit&&!selectedUnit.moved&&canMove(selectedUnit,r,c))sq.classList.add('move-target');
+    if(command==='move'&&selectedUnit&&canMove(selectedUnit,r,c))sq.classList.add('move-target');
     if(command==='attack'&&selectedUnit&&canAttack(selectedUnit,u))sq.classList.add('attack-target');
     if(u){const sprite=document.createElement('div');sprite.className='unit-sprite'+(u.type==='K'?' hero':'');sprite.innerHTML=spriteSVG(u);sq.appendChild(sprite);
      const hp=document.createElement('span');hp.className='unit-hp'+(u.hp/u.maxHp<.35?' low':'');const fill=document.createElement('i');fill.style.width=(u.hp/u.maxHp*100)+'%';hp.appendChild(fill);sq.appendChild(hp)}
@@ -448,7 +448,7 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   function squareClick(r,c){
    if(battleOver||phase!=='hero')return;const target=unitAt(r,c);
    if(command==='move'&&selectedUnit&&canMove(selectedUnit,r,c)){selectedUnit.r=r;selectedUnit.c=c;showFx(r,c,'✦');command=null;finishHeroAction();return}
-   if(command==='attack'&&selectedUnit&&!selectedUnit.attacked&&canAttack(selectedUnit,target)){strike(selectedUnit,target);return}
+   if(command==='attack'&&selectedUnit&&canAttack(selectedUnit,target)){strike(selectedUnit,target);return}
    if(command==='heal'&&selectedUnit&&target&&target.team==='hero'&&target.hp<target.maxHp&&['K','B'].includes(selectedUnit.type)&&(selectedUnit.type==='K'?dist(selectedUnit,target)<=1:(target!==selectedUnit&&dist(selectedUnit,target)<=2))){target.hp=Math.min(target.maxHp,target.hp+(selectedUnit.type==='K'?3:5));showFx(target.r,target.c,'✚');command=null;finishHeroAction();return}
    
    if(target&&target.team==='hero'){selectedUnit=target;command=null}else{selectedUnit=null;command=null}renderBattle();

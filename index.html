@@ -69,6 +69,11 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
 .super-landing-fx:after{content:"";position:absolute;left:50%;top:65%;width:76px;height:20px;border:3px solid #ffd88a;border-top:0;border-radius:0 0 50% 50%;transform:translateX(-50%) scaleX(.15);animation:landingShockwave .55s ease-out forwards}
 @keyframes superLanding{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.45)}100%{opacity:0;transform:translate(-50%,-65%) scale(1.8)}}
 @keyframes landingShockwave{0%{opacity:0;transform:translateX(-50%) scaleX(.15)}35%{opacity:1;transform:translateX(-50%) scaleX(1.2)}100%{opacity:0;transform:translateX(-50%) scaleX(1.8)}}
+
+/* Grounded movement: fixed upright 2.5D art, with a contact shadow at the feet */
+.unit-sprite.ground-walk{perspective:none;transform:none!important;filter:drop-shadow(0 3px 2px #080604aa)}
+.unit-sprite.ground-walk .sprite-art{transform:none!important;animation:none!important;filter:drop-shadow(0 3px 2px #090604aa)}
+.ground-walk-shadow{border-radius:50%;background:rgba(8,5,3,.62);filter:blur(3px);transform:scaleX(1);will-change:transform}
 </style>
 <style>
 /* Character selection layer */
@@ -499,43 +504,45 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   function animateWalk(unit,from,to,done){
    const source=matchBoard.children[pos(from.r,from.c)],dest=matchBoard.children[pos(to.r,to.c)],sprite=source?.querySelector('.unit-sprite');
    if(!source||!dest||!sprite){done();return}
-   const start=source.getBoundingClientRect(),finish=dest.getBoundingClientRect(),board=matchBoard.getBoundingClientRect();
+   const start=source.getBoundingClientRect(),finish=dest.getBoundingClientRect();
    const ghost=sprite.cloneNode(true);
-   ghost.classList.remove('anim-move','anim-attack','anim-skill','anim-heal','walking','walk-2p5d','depth-walk');
-   ghost.classList.add('moving-2p5d');
-   ghost.style.cssText+=';position:fixed;z-index:10000;left:'+start.left+'px;top:'+start.top+'px;width:'+start.width+'px;height:'+start.height+'px;margin:0;pointer-events:none;transform-origin:50% 85%;';
-   document.body.appendChild(ghost);sprite.style.visibility='hidden';
+   ghost.classList.remove('anim-move','anim-attack','anim-skill','anim-heal','walking','walk-2p5d','depth-walk','moving-2p5d');
+   ghost.classList.add('ground-walk');
+   ghost.style.cssText+=';position:fixed;z-index:10000;left:'+start.left+'px;top:'+start.top+'px;width:'+start.width+'px;height:'+start.height+'px;margin:0;pointer-events:none;transform:none;transform-origin:50% 100%;';
+   const footShadow=document.createElement('span');footShadow.className='ground-walk-shadow';
+   footShadow.style.cssText='position:fixed;z-index:9999;left:'+(start.left+start.width*.25)+'px;top:'+(start.top+start.height*.84)+'px;width:'+(start.width*.5)+'px;height:8px;pointer-events:none;';
+   document.body.append(footShadow,ghost);sprite.style.visibility='hidden';
    const dx=finish.left-start.left,dy=finish.top-start.top;
    const dr=Math.sign(to.r-from.r),dc=Math.sign(to.c-from.c);
    let rr=from.r+dr,cc=from.c+dc,blocked=false;
    while(rr!==to.r||cc!==to.c){if(unitAt(rr,cc)){blocked=true;break}rr+=dr;cc+=dc}
-   const finishMove=()=>{ghost.remove();sprite.style.visibility='';done()};
+   const cleanup=()=>{ghost.remove();footShadow.remove();sprite.style.visibility='';done()};
    if(blocked){
-    const offY=-Math.max(window.innerHeight,board.height*2)-start.height;
-    const duration=1250;
+    const offY=-Math.max(window.innerHeight,matchBoard.getBoundingClientRect().height*2)-start.height;
     const anim=ghost.animate([
-     {transform:'translate3d(0,0,0) scale(1)',opacity:1,offset:0},
-     {transform:'translate3d(0,-'+(board.height*.45)+'px,0) scale(1.08)',opacity:1,offset:.18},
-     {transform:'translate3d('+(dx*.35)+'px,'+offY+'px,0) scale(.82)',opacity:0,offset:.38},
-     {transform:'translate3d('+(dx*.72)+'px,'+offY+'px,0) scale(.82)',opacity:0,offset:.62},
-     {transform:'translate3d('+dx+'px,'+(dy-board.height*.3)+'px,0) scale(1.08)',opacity:1,offset:.82},
-     {transform:'translate3d('+dx+'px,'+dy+'px,0) scale(1)',opacity:1,offset:1}
-    ],{duration,easing:'cubic-bezier(.22,.68,.28,1)',fill:'forwards'});
+     {transform:'translate(0,0) scale(1)',opacity:1,offset:0},
+     {transform:'translate(0,-'+(matchBoard.getBoundingClientRect().height*.5)+'px) scale(1.08)',opacity:1,offset:.18},
+     {transform:'translate('+(dx*.35)+'px,'+offY+'px) scale(.82)',opacity:0,offset:.38},
+     {transform:'translate('+(dx*.72)+'px,'+offY+'px) scale(.82)',opacity:0,offset:.62},
+     {transform:'translate('+dx+'px,'+(dy-matchBoard.getBoundingClientRect().height*.3)+'px) scale(1.08)',opacity:1,offset:.82},
+     {transform:'translate('+dx+'px,'+dy+'px) scale(1)',opacity:1,offset:1}
+    ],{duration:1250,easing:'cubic-bezier(.22,.68,.28,1)',fill:'forwards'});
     const impact=document.createElement('span');impact.className='super-landing-fx';impact.textContent='✦';
-    impact.style.left=(finish.left+finish.width/2)+'px';impact.style.top=(finish.top+finish.height*.82)+'px';
-    document.body.appendChild(impact);
-    anim.onfinish=()=>{impact.remove();finishMove()};
-    return;
+    impact.style.left=(finish.left+finish.width/2)+'px';impact.style.top=(finish.top+finish.height*.82)+'px';document.body.appendChild(impact);
+    anim.onfinish=()=>{impact.remove();cleanup()};return;
    }
-   const distance=Math.hypot(dx,dy),duration=Math.max(500,Math.min(1100,430+distance*.9));
-   const animation=ghost.animate([
-    {transform:'translate3d(0,0,0)',offset:0},
-    {transform:'translate3d('+(dx*.25)+'px,'+(dy*.25)+'px,0)',offset:.25},
-    {transform:'translate3d('+(dx*.5)+'px,'+(dy*.5)+'px,0)',offset:.5},
-    {transform:'translate3d('+(dx*.75)+'px,'+(dy*.75)+'px,0)',offset:.75},
-    {transform:'translate3d('+dx+'px,'+dy+'px,0)',offset:1}
+   const distance=Math.hypot(dx,dy),duration=Math.max(520,Math.min(1250,450+distance*.95));
+   const steps=Math.max(1,Math.ceil(distance/(start.width*.48))),frames=[];
+   for(let i=0;i<=steps;i++){
+    const t=i/steps;
+    frames.push({transform:'translate('+dx*t+'px,'+dy*t+'px)',offset:t});
+   }
+   const move=ghost.animate(frames,{duration,easing:'linear',fill:'forwards'});
+   const shadowMove=footShadow.animate([
+    {transform:'translate(0,0)',opacity:.65},
+    {transform:'translate('+dx+'px,'+dy+'px)',opacity:.65}
    ],{duration,easing:'linear',fill:'forwards'});
-   animation.onfinish=finishMove;
+   move.onfinish=cleanup;
   }
   function squareClick(r,c){
    if(battleOver||phase!=='hero'||actionAnimating)return;const target=unitAt(r,c);

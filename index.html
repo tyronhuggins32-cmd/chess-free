@@ -58,6 +58,17 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
 .dialog button{border:1px solid var(--gold);background:#1b3827;color:#eee8cd;padding:11px 25px;font:12px Georgia,serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
 @media(max-width:700px){.backdrop{background-position:46% center}.veil{background:linear-gradient(90deg,rgba(2,10,7,.15),rgba(2,10,7,.3) 30%,rgba(2,10,7,.76))}.menu{right:50%;top:54%;transform:translate(50%,-35%);width:min(78vw,330px)}.brand{top:26px}.corner{bottom:19px;font-size:8px}.menu-button{height:61px}.heading{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* Stable 2.5D sprites: depth comes from lighting and shadows, not body wobble */
+.unit-sprite{perspective:900px;transform-style:preserve-3d}
+.sprite-art{backface-visibility:hidden;filter:drop-shadow(0 5px 3px #100a08a8)}
+.unit-sprite.hero .sprite-art{filter:drop-shadow(0 0 5px var(--match-accent)) drop-shadow(0 5px 3px #100a08a8)}
+.unit-sprite.enemy .sprite-art{filter:hue-rotate(165deg) saturate(.72) brightness(.8) drop-shadow(0 5px 3px #080604)}
+.unit-sprite.walking .sprite-art,.unit-sprite.walk-2p5d .sprite-art{animation:none!important;transform:none!important}
+.super-landing-fx{position:fixed;z-index:10001;pointer-events:none;font-size:42px;color:#ffe5a0;text-shadow:0 0 10px #ffc75c,0 0 25px #ff8b32;transform:translate(-50%,-50%);animation:superLanding .55s ease-out forwards}
+.super-landing-fx:after{content:"";position:absolute;left:50%;top:65%;width:76px;height:20px;border:3px solid #ffd88a;border-top:0;border-radius:0 0 50% 50%;transform:translateX(-50%) scaleX(.15);animation:landingShockwave .55s ease-out forwards}
+@keyframes superLanding{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.45)}100%{opacity:0;transform:translate(-50%,-65%) scale(1.8)}}
+@keyframes landingShockwave{0%{opacity:0;transform:translateX(-50%) scaleX(.15)}35%{opacity:1;transform:translateX(-50%) scaleX(1.2)}100%{opacity:0;transform:translateX(-50%) scaleX(1.8)}}
 </style>
 <style>
 /* Character selection layer */
@@ -451,9 +462,9 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
    const dr=Math.abs(r-u.r),dc=Math.abs(c-u.c),d=Math.max(dr,dc);
    if(d<1||d>u.move)return false;
    if(u.type==='N')return ((dr===2&&dc===1)||(dr===1&&dc===2))||((dr===0||dc===0)&&d<=3&&pathClear(u,r,c));
-   if(u.type==='R')return (dr===0||dc===0)&&d<=2&&pathClear(u,r,c);
-   if(u.type==='B')return dr===dc&&d<=2&&pathClear(u,r,c);
-   if(u.type==='Q')return (dr===0||dc===0||dr===dc)&&d<=2&&pathClear(u,r,c);
+   if(u.type==='R')return (dr===0||dc===0)&&d<=2;
+   if(u.type==='B')return dr===dc&&d<=2;
+   if(u.type==='Q')return (dr===0||dc===0||dr===dc)&&d<=2;
    if(u.type==='K')return d===1;
    if(u.type==='P'){const forward=u.team==='hero'?-1:1;return (dr===1&&dc===0&&r-u.r===forward)||(u.team==='hero'&&u.r===6&&r===4&&c===u.c&&!unitAt(5,c))||(u.team==='enemy'&&u.r===1&&r===3&&c===u.c&&!unitAt(2,c));}
    return false;
@@ -488,24 +499,43 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   function animateWalk(unit,from,to,done){
    const source=matchBoard.children[pos(from.r,from.c)],dest=matchBoard.children[pos(to.r,to.c)],sprite=source?.querySelector('.unit-sprite');
    if(!source||!dest||!sprite){done();return}
-   const start=source.getBoundingClientRect(),finish=dest.getBoundingClientRect();
+   const start=source.getBoundingClientRect(),finish=dest.getBoundingClientRect(),board=matchBoard.getBoundingClientRect();
    const ghost=sprite.cloneNode(true);
-   ghost.classList.remove('anim-move','anim-attack','anim-skill','anim-heal','depth-walk');
-   ghost.classList.add('walking','walk-2p5d');
+   ghost.classList.remove('anim-move','anim-attack','anim-skill','anim-heal','walking','walk-2p5d','depth-walk');
+   ghost.classList.add('moving-2p5d');
    ghost.style.cssText+=';position:fixed;z-index:10000;left:'+start.left+'px;top:'+start.top+'px;width:'+start.width+'px;height:'+start.height+'px;margin:0;pointer-events:none;transform-origin:50% 85%;';
    document.body.appendChild(ghost);sprite.style.visibility='hidden';
    const dx=finish.left-start.left,dy=finish.top-start.top;
-   const distance=Math.hypot(dx,dy),duration=Math.max(650,Math.min(1450,520+distance*1.05));
-   const steps=Math.max(8,Math.ceil(distance/9)),frames=[];
-   for(let i=0;i<=steps;i++){
-    const t=i/steps,stepBob=(i===steps?0:(i%2===0?0:-4));
-    frames.push({transform:'perspective(850px) translate3d('+(dx*t)+'px,'+(dy*t+stepBob)+'px,0) rotateY('+(dx===0?0:Math.sign(dx)*Math.min(7,Math.abs(dx)/18))+'deg) scale('+(1+Math.sin(t*Math.PI)*.035)+')',offset:t});
+   const dr=Math.sign(to.r-from.r),dc=Math.sign(to.c-from.c);
+   let rr=from.r+dr,cc=from.c+dc,blocked=false;
+   while(rr!==to.r||cc!==to.c){if(unitAt(rr,cc)){blocked=true;break}rr+=dr;cc+=dc}
+   const finishMove=()=>{ghost.remove();sprite.style.visibility='';done()};
+   if(blocked){
+    const offY=-Math.max(window.innerHeight,board.height*2)-start.height;
+    const duration=1250;
+    const anim=ghost.animate([
+     {transform:'translate3d(0,0,0) scale(1)',opacity:1,offset:0},
+     {transform:'translate3d(0,-'+(board.height*.45)+'px,0) scale(1.08)',opacity:1,offset:.18},
+     {transform:'translate3d('+(dx*.35)+'px,'+offY+'px,0) scale(.82)',opacity:0,offset:.38},
+     {transform:'translate3d('+(dx*.72)+'px,'+offY+'px,0) scale(.82)',opacity:0,offset:.62},
+     {transform:'translate3d('+dx+'px,'+(dy-board.height*.3)+'px,0) scale(1.08)',opacity:1,offset:.82},
+     {transform:'translate3d('+dx+'px,'+dy+'px,0) scale(1)',opacity:1,offset:1}
+    ],{duration,easing:'cubic-bezier(.22,.68,.28,1)',fill:'forwards'});
+    const impact=document.createElement('span');impact.className='super-landing-fx';impact.textContent='✦';
+    impact.style.left=(finish.left+finish.width/2)+'px';impact.style.top=(finish.top+finish.height*.82)+'px';
+    document.body.appendChild(impact);
+    anim.onfinish=()=>{impact.remove();finishMove()};
+    return;
    }
-   const animation=ghost.animate(frames,{duration,easing:'linear',fill:'forwards'});
-   animation.onfinish=()=>{
-    ghost.remove();sprite.style.visibility='';
-    done();
-   };
+   const distance=Math.hypot(dx,dy),duration=Math.max(500,Math.min(1100,430+distance*.9));
+   const animation=ghost.animate([
+    {transform:'translate3d(0,0,0)',offset:0},
+    {transform:'translate3d('+(dx*.25)+'px,'+(dy*.25)+'px,0)',offset:.25},
+    {transform:'translate3d('+(dx*.5)+'px,'+(dy*.5)+'px,0)',offset:.5},
+    {transform:'translate3d('+(dx*.75)+'px,'+(dy*.75)+'px,0)',offset:.75},
+    {transform:'translate3d('+dx+'px,'+dy+'px,0)',offset:1}
+   ],{duration,easing:'linear',fill:'forwards'});
+   animation.onfinish=finishMove;
   }
   function squareClick(r,c){
    if(battleOver||phase!=='hero'||actionAnimating)return;const target=unitAt(r,c);

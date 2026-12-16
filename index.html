@@ -216,6 +216,19 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
 @keyframes walkBob{0%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4%) rotate(2deg)}100%{transform:translateY(0) rotate(-2deg)}}
 .ai-scheme{color:#e7c77e}
 
+/* True board-to-board walking: the sprite travels continuously while its body cycles */
+.unit-sprite.walk-2p5d,.unit-sprite.walking{perspective:850px;transform-style:preserve-3d;filter:drop-shadow(0 8px 5px #09060499)}
+.unit-sprite.walk-2p5d .sprite-art,.unit-sprite.walking .sprite-art{
+ transform-origin:50% 88%;backface-visibility:hidden;will-change:transform,filter;
+ animation:walkCycle3D .22s steps(2,end) infinite;
+}
+@keyframes walkCycle3D{
+ 0%{transform:translate3d(0,1%,0) rotateY(-7deg) rotateZ(-3deg) scaleY(.98);filter:brightness(.96)}
+ 25%{transform:translate3d(0,-3%,5px) rotateY(-2deg) rotateZ(2deg) scaleY(1.025);filter:brightness(1.04)}
+ 50%{transform:translate3d(0,1%,0) rotateY(7deg) rotateZ(3deg) scaleY(.98);filter:brightness(.98)}
+ 75%{transform:translate3d(0,-3%,5px) rotateY(2deg) rotateZ(-2deg) scaleY(1.025);filter:brightness(1.04)}
+ 100%{transform:translate3d(0,1%,0) rotateY(-7deg) rotateZ(-3deg) scaleY(.98);filter:brightness(.96)}
+}
 /* 2.5D depth, living idle motion, walk cycles and strong landings */
 .unit-sprite{perspective:700px;transform-style:preserve-3d}
 .sprite-art{transform-origin:50% 88%;backface-visibility:hidden;will-change:transform,filter}
@@ -475,43 +488,24 @@ radial-gradient(ellipse at 90% 10%,rgba(4,22,17,.72) 0 17%,transparent 35%)}
   function animateWalk(unit,from,to,done){
    const source=matchBoard.children[pos(from.r,from.c)],dest=matchBoard.children[pos(to.r,to.c)],sprite=source?.querySelector('.unit-sprite');
    if(!source||!dest||!sprite){done();return}
-   const a=source.getBoundingClientRect(),b=dest.getBoundingClientRect(),board=matchBoard.getBoundingClientRect();
-   const ghost=sprite.cloneNode(true),shadow=document.createElement('i');
-   ghost.classList.remove('anim-move','anim-attack','anim-skill','anim-heal');ghost.classList.add('walking','depth-walk');
-   ghost.style.cssText+=';position:fixed;z-index:10000;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;margin:0;pointer-events:none;transform-origin:50% 85%;';
-   shadow.className='flight-shadow';shadow.style.cssText='position:fixed;z-index:9999;left:'+(a.left+a.width*.2)+'px;top:'+(a.bottom-7)+'px;width:'+(a.width*.6)+'px;height:9px;border-radius:50%;background:#100a06a8;filter:blur(4px);pointer-events:none;';
-   document.body.append(shadow,ghost);sprite.style.visibility='hidden';
-   const dx=b.left-a.left,dy=b.top-a.top,dist=Math.hypot(dx,dy);
-   const isJumper=unit.type==='N';
-   const duration=Math.max(560,Math.min(1050,500+dist*.55));
-   const lift=Math.max(85,Math.min(190,board.height*.24));
-   const outwardTop=-a.height-24;
-   const frames=isJumper?[
-    {transform:'perspective(700px) translate3d(0,0,0) rotateX(0deg) scale(1)',offset:0},
-    {transform:'perspective(700px) translate3d(0,-'+lift*.55+'px,45px) rotateX(-12deg) scale(1.22)',offset:.18},
-    {transform:'perspective(700px) translate3d('+(dx*.35)+'px,'+outwardTop+'px,110px) rotateX(-18deg) scale(1.3)',offset:.42},
-    {transform:'perspective(700px) translate3d('+(dx*.72)+'px,'+(outwardTop-12)+'px,110px) rotateX(12deg) scale(1.25)',offset:.68},
-    {transform:'perspective(700px) translate3d('+dx+'px,'+(dy-lift*.35)+'px,55px) rotateX(8deg) scale(1.14)',offset:.88},
-    {transform:'perspective(700px) translate3d('+dx+'px,'+dy+'px,0) rotateX(0deg) scale(1)',offset:1}
-   ]:[
-    {transform:'perspective(700px) translate3d(0,0,0) rotateX(0deg) scale(1)',offset:0},
-    {transform:'perspective(700px) translate3d('+(dx*.18)+'px,'+(dy*.18-7)+'px,12px) rotateX(5deg) scale(1.06)',offset:.2},
-    {transform:'perspective(700px) translate3d('+(dx*.43)+'px,'+(dy*.43)+'px,0) rotateX(-4deg) scale(.98)',offset:.43},
-    {transform:'perspective(700px) translate3d('+(dx*.68)+'px,'+(dy*.68-8)+'px,14px) rotateX(5deg) scale(1.06)',offset:.68},
-    {transform:'perspective(700px) translate3d('+(dx*.86)+'px,'+(dy*.86)+'px,0) rotateX(-3deg) scale(.99)',offset:.86},
-    {transform:'perspective(700px) translate3d('+dx+'px,'+dy+'px,0) rotateX(0deg) scale(1)',offset:1}
-   ];
-   const animation=ghost.animate(frames,{duration,easing:'cubic-bezier(.2,.72,.24,1)',fill:'forwards'});
-   shadow.animate(isJumper?[
-    {transform:'translateX(0) scale(1)',opacity:.65,offset:0},
-    {transform:'translateX('+(dx*.4)+'px) scale(.35)',opacity:.18,offset:.45},
-    {transform:'translateX('+(dx*.8)+'px) scale(.42)',opacity:.2,offset:.78},
-    {transform:'translateX('+dx+'px) scale(1.12)',opacity:.8,offset:1}
-   ]:[
-    {transform:'translateX(0) scale(1)',opacity:.7},
-    {transform:'translateX('+dx+'px) scale(1.08)',opacity:.8}
-   ],{duration,easing:'ease-in-out',fill:'forwards'});
-   animation.onfinish=()=>{ghost.remove();shadow.remove();sprite.style.visibility='';done()};
+   const start=source.getBoundingClientRect(),finish=dest.getBoundingClientRect();
+   const ghost=sprite.cloneNode(true);
+   ghost.classList.remove('anim-move','anim-attack','anim-skill','anim-heal','depth-walk');
+   ghost.classList.add('walking','walk-2p5d');
+   ghost.style.cssText+=';position:fixed;z-index:10000;left:'+start.left+'px;top:'+start.top+'px;width:'+start.width+'px;height:'+start.height+'px;margin:0;pointer-events:none;transform-origin:50% 85%;';
+   document.body.appendChild(ghost);sprite.style.visibility='hidden';
+   const dx=finish.left-start.left,dy=finish.top-start.top;
+   const distance=Math.hypot(dx,dy),duration=Math.max(650,Math.min(1450,520+distance*1.05));
+   const steps=Math.max(8,Math.ceil(distance/9)),frames=[];
+   for(let i=0;i<=steps;i++){
+    const t=i/steps,stepBob=(i===steps?0:(i%2===0?0:-4));
+    frames.push({transform:'perspective(850px) translate3d('+(dx*t)+'px,'+(dy*t+stepBob)+'px,0) rotateY('+(dx===0?0:Math.sign(dx)*Math.min(7,Math.abs(dx)/18))+'deg) scale('+(1+Math.sin(t*Math.PI)*.035)+')',offset:t});
+   }
+   const animation=ghost.animate(frames,{duration,easing:'linear',fill:'forwards'});
+   animation.onfinish=()=>{
+    ghost.remove();sprite.style.visibility='';
+    done();
+   };
   }
   function squareClick(r,c){
    if(battleOver||phase!=='hero'||actionAnimating)return;const target=unitAt(r,c);
